@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f7f6">
-<title>4Bカレンダー Ver.2.0 β</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>4Bカレンダー Ver.2.1 β</title>
 <style>
 /* 現行4Bカレンダーの配色・パネル・ボタン・タグ色を維持する。 */
 :root{--primary-color:#4a90e2;--bg-color:#f4f7f6;--text-color:#333;--line:#ddd;--blue:var(--primary-color);--ink:#333}
@@ -134,23 +136,50 @@ details.admin-details{margin:12px 0;border:1px solid #ddd;border-radius:4px;padd
 .calendar-preserved .day-number.today{color:#0d47a1}.week-preserved .vacation-only{background:#e1f5fe;color:#0288d1;border:1px solid #81d4fa;font-weight:bold}
 .pill-legacy{background:#fff3cd;color:#856404}
 @media(max-width:760px){.dialog-panel{max-height:85dvh}.dialog-panel .fields{grid-template-columns:1fr}.exam-period-grid{grid-template-columns:1fr}.live-card .card-head h3{font-size:.95rem}}
+
+.study-start-label{grid-column:1/-1;max-width:220px}.study-start-label input{margin-top:4px}
+/* Full-width calendar remains readable; details open through the day/week list. */
+.calendar-preserved.fit-mode .calendar-grid{min-width:0;width:100%;box-sizing:border-box;gap:3px;padding:2px}
+.calendar-preserved.fit-mode .month-week,.calendar-preserved.fit-mode .vacation-lanes{gap:3px}
+.calendar-preserved.fit-mode .day-cell,.calendar-preserved.fit-mode .timetable-header{min-width:0;padding:3px;overflow-wrap:anywhere}
+.calendar-preserved.fit-mode .full-event .event-actions{flex-wrap:wrap}
+.calendar-preserved.fit-mode .scroll-hint{display:none}
+@media(max-width:760px){
+ .calendar-preserved.fit-mode .timetable-header{font-size:.59rem;min-height:50px;line-height:1.15;padding:2px}
+ .calendar-preserved.fit-mode .day-header{font-size:.72rem;padding:3px 0}
+ .calendar-preserved.fit-mode .day-cell{min-height:65px;padding:2px}
+ .calendar-preserved.fit-mode .day-number{font-size:.8rem;padding:2px;min-width:0;min-height:26px}
+ .calendar-preserved.fit-mode .full-event{font-size:.59rem;padding:3px 2px;line-height:1.2;overflow-wrap:anywhere;word-break:break-word}
+ .calendar-preserved.fit-mode .full-event .event-header-row{display:block}
+ .calendar-preserved.fit-mode .full-event .event-actions{display:none}
+ .calendar-preserved.fit-mode .exam-info,.calendar-preserved.fit-mode .vacation-banner{font-size:.59rem;line-height:1.2;padding:2px;overflow-wrap:anywhere}
+}
+#enrol-form{margin-top:12px} .check-row{display:flex!important;align-items:center;gap:8px;margin:8px 0}
+.check-row input{width:auto;min-height:0;flex-shrink:0;accent-color:#4a90e2}
+#year-admin .live-form{margin-top:10px}
 </style>
 </head>
 <body>
 <div id="loading" class="loading" role="status"><div><div class="logo-icon">4B</div><h2>カレンダーを準備中</h2><p id="loading-message">ログイン状態を確認しています…</p><progress></progress></div></div>
 <div id="login-screen" class="card" hidden>
- <h1>4Bカレンダー</h1><p class="muted">Ver.2.0 β · 学校アカウント</p>
+ <h1>4Bカレンダー</h1><p class="muted">Ver.2.1 β · 学校アカウント</p>
  <form id="auth-form" class="live-form"><label>学校メールアドレス<input id="auth-email" type="email" autocomplete="username" required></label>
   <label>パスワード<input id="auth-password" type="password" autocomplete="current-password" required></label>
   <button type="submit" id="login-btn">ログイン</button>
   <div class="action-row"><button type="button" id="register-btn" class="secondary">新規登録</button><button type="button" id="password-reset-btn" class="secondary">パスワード再設定</button></div>
  </form>
  <div id="login-message" role="status" hidden></div>
- <div id="login-extra" hidden><div class="action-row"><button type="button" id="verify-check-btn">確認済みか再チェック</button><button type="button" class="secondary" id="resend-btn">確認メール再送信</button><button type="button" class="secondary" id="login-logout-btn">ログアウト</button></div><p id="login-uid" hidden></p></div>
- <p class="muted" style="margin-top:12px">確認済みの学校メールと、管理者によるクラス登録が必要です。</p>
+ <form id="enrol-form" class="live-form" hidden>
+ <h2>所属クラスを選択</h2><p id="enrol-year" class="muted"></p>
+ <label>所属クラス<select id="enrol-class" required></select></label>
+ <p class="banner">正しいクラスを選択してください。年度内は自分で変更できません。間違えた場合は管理者に連絡してください。</p>
+ <button type="submit" id="enrol-submit">登録して利用を開始</button>
+</form>
+<div id="login-extra" hidden><div class="action-row"><button type="button" id="verify-check-btn">確認済みか再チェック</button><button type="button" class="secondary" id="resend-btn">確認メール再送信</button><button type="button" class="secondary" id="login-logout-btn">ログアウト</button></div><p id="login-uid" hidden></p></div>
+ <p class="muted" style="margin-top:12px">確認済みの学校メールと所属クラスの選択が必要です。</p>
 </div>
 <div id="app-container" hidden>
-<header class="top"><div class="topinner"><div class="logo"><span class="logo-icon">4B</span><div><strong>4Bカレンダー</strong><small>CALENDAR / Ver.2.0 β</small></div></div><span id="connection-indicator">接続確認中</span></div></header>
+<header class="top"><div class="topinner"><div class="logo"><span class="logo-icon" id="class-logo">4B</span><div><strong id="class-title">4Bカレンダー</strong><small>CALENDAR / Ver.2.1 β</small></div></div><span id="connection-indicator">接続確認中</span></div></header>
 <nav class="tabs" aria-label="メインメニュー">
 <button data-tab="calendar" class="active"><span class="nav-icon">▦</span>カレンダー</button>
 <button data-tab="board"><span class="nav-icon">▤</span>掲示板</button>
@@ -265,7 +294,28 @@ details.admin-details{margin:12px 0;border:1px solid #ddd;border-radius:4px;padd
 <section id="settings" class="stack" hidden>
  <div class="title-row"><div><h1>設定</h1><p class="muted">アカウント・通知・管理機能</p></div></div>
  <div class="card"><div class="card-head"><h2>アカウント</h2><span id="account-role" class="pill task"></span></div><p id="account-summary"></p><p class="muted">メールアドレスは共有画面に表示しません。</p><div class="action-row"><button type="button" id="logout-btn" class="secondary">ログアウト</button></div></div>
- <div class="card"><h2>通知設定</h2><form id="notification-form" class="live-form"><div class="fields"><label>希望する毎日の通知<select id="notify-on"><option value="off">OFF</option><option value="on">ON</option></select></label><label>希望時刻（日本時間）<input id="notify-time" type="time" value="18:00" required></label></div><p class="banner">通知の実機検証・配信処理は未接続です。現在は希望設定をアカウントに保存するだけで、通知は送信されません。</p><button type="submit">設定を保存</button><div id="notification-message" role="status" hidden></div></form></div>
+ <div class="card"><h2>カレンダー表示</h2><label>月間表示の形式<select id="calendar-display"><option value="scroll">横スクロール（従来の大きさ）</option><option value="fit">全体表示（画面幅に7列）</option></select></label><p class="muted">この端末に保存します。狭い画面の全体表示では日付を押して週間一覧から予定を編集できます。</p><div id="display-message" role="status" hidden></div></div>
+ <div class="card"><h2>通知設定</h2><form id="notification-form" class="live-form">
+ <p class="muted">通知をONにすると、配信専用アカウントが通知判定のため当年度の予定・個人予定・勉強計画・進捗・端末の通知登録情報を読み取ります。通知本文には氏名・メールアドレス・課題名等は表示しません。設定からいつでも停止できます。</p>
+ <div class="fields"><label>通知全体<select id="notify-on"><option value="off">OFF</option><option value="on">ON</option></select></label><label>課題・締切前日（日本時間）<input id="notify-time" type="time" value="18:00" required></label></div>
+ <label class="check-row"><input type="checkbox" id="notify-previous" checked> 締切前日の課題（提出済みを除く）</label>
+ <div class="fields"><label class="check-row"><input type="checkbox" id="notify-today" checked> 当日の締切</label><label>時刻<input id="notify-today-time" type="time" value="07:00" required></label></div>
+ <div class="fields"><label class="check-row"><input type="checkbox" id="notify-test" checked> 翌日のテスト・定期試験</label><label>時刻<input id="notify-test-time" type="time" value="20:00" required></label></div>
+ <div class="fields"><label class="check-row"><input type="checkbox" id="notify-study" checked> 今日の勉強計画（未完了）</label><label>時刻<input id="notify-study-time" type="time" value="17:00" required></label></div>
+ <label class="check-row"><input type="checkbox" id="notify-annual" checked> 年度更新のお知らせ</label>
+ <label>開始時間を指定した勉強計画の通知<select id="notify-study-lead"><option value="15">15分前</option><option value="30" selected>30分前</option><option value="60">60分前</option></select></label><p class="muted">計画の編集で開始時刻を設定できます。設定しない計画は毎日の指定時刻にまとめて通知します。配信サービスの遅延により正確な時刻は保証されません。詳細な予定名はロック画面に表示しません。</p>
+ <button type="submit">設定を保存</button><div id="notification-message" role="status" hidden></div></form>
+ <hr><h3>この端末の通知</h3><p id="push-state" class="muted">状態を確認しています。</p>
+ <div class="action-row"><button type="button" id="push-enable">この端末で通知を許可</button><button type="button" id="push-disable" class="secondary">この端末の通知を停止</button></div><div id="push-message" role="status" hidden></div><p class="muted">iPad/iPhoneではホーム画面に追加してから許可してください。定時配信は別途設定する配信処理で行います。端末や学校の制限がある場合は利用できません。</p>
+ </div>
+ <div class="card" id="year-admin" hidden><h2>年度更新（管理者専用）</h2><p id="year-current"></p>
+ <form id="year-form" class="live-form"><div class="fields"><label>次年度<input id="year-next" type="number" readonly></label><label>次の学年<input id="grade-next" type="number" readonly></label></div>
+ <label>次のクラス（半角英字・カンマ区切り）<input id="year-classes" required maxlength="80" placeholder="A, B, C, D, E, F"></label>
+ <p class="banner">実行すると旧年度の共有データは保持されたまま利用対象外となります。全員が新しいクラスを選択し直します。個人データは引き継ぎます。</p>
+ <button type="submit" class="btn-danger" id="year-submit">年度更新を実行する</button><div id="year-message" role="status" hidden></div></form>
+ <hr><h3>登録間違いの修正</h3>
+ <form id="correction-form" class="live-form"><label>対象ユーザーのUID<input id="correction-uid" required maxlength="120"></label><label>正しいクラス<select id="correction-class" required></select></label><button type="submit">所属を修正</button><div id="correction-message" role="status" hidden></div></form>
+ </div>
  <div class="card"><h2>時間割・試験・休業期間</h2><p id="management-label" class="muted"></p>
   <details id="tt-admin" class="admin-details" hidden><summary>通常時間割の設定（HR・管理者）</summary><form id="timetable-form" class="live-form"><div class="tt-form-grid" id="timetable-inputs"></div><p class="muted">保存すると変更したコマのみ更新します。同時に変更されたコマがある場合は保存が中止されます。</p><div class="action-row"><button type="submit">時間割を保存</button><button type="button" id="reload-tt" class="secondary">最新の時間割を読み込む</button></div><div id="tt-message" role="status" hidden></div></form></details>
   <details id="exam-admin" class="admin-details" hidden><summary>定期試験の日程・時間割（HR・管理者）</summary><form id="exam-form" class="live-form"><div class="fields"><label>開始日<input id="exam-start" type="date" required></label><label>終了日<input id="exam-end" type="date" required></label><label>試験名<input id="exam-name" maxlength="100" required></label></div><button type="button" id="exam-generate" class="secondary">日別時間割を作る（最大3限）</button><div id="exam-daily-inputs"></div><div class="action-row"><button type="submit" id="exam-submit">試験を登録</button><button type="button" id="exam-cancel" class="secondary" hidden>キャンセル</button></div><div id="exam-message" role="status" hidden></div></form><div id="exam-list"></div></details>
@@ -294,15 +344,16 @@ details.admin-details{margin:12px 0;border:1px solid #ddd;border-radius:4px;padd
 <script>
 // Firebase コンソールの Web アプリ設定を転記する（公開可能なクライアント設定のみ）。
 const firebaseConfig = {
-  apiKey: "AIzaSyBVZAp-wv3U0ayU5LNnTja18rH5QAJZNZ8",
-  authDomain: "fir-test2-4c07d.firebaseapp.com",
-  databaseURL: "https://fir-test2-4c07d-default-rtdb.firebaseio.com/",
-  projectId: "fir-test2-4c07d",
-  storageBucket: "fir-test2-4c07d.firebasestorage.app",
-  messagingSenderId: "435756446816",
-  appId: "1:435756446816:web:809f4e30aa961257b9ff05"
-}
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL: "YOUR_DATABASE_URL",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
 const SCHOOL_DOMAIN = "waseda-h.ed.jp"; // @ は付けない
+const VAPID_PUBLIC_KEY = "YOUR_VAPID_PUBLIC_KEY"; // 通知用公開鍵。秘密鍵は絶対に入れない。
 
 function parseDate(value){
   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))throw Error('日付形式が不正です。');
@@ -600,7 +651,9 @@ let events=[],vacations=[],timetable={},exams=[],taskRows=[];
 const progress=new Map(),plans=[],weeklyRecords=new Map();
 let auth=null,db=null,store=null,member=null,paths=null,sessionUid=null,sessionEpoch=0,connected=false,ready=false,authBusy=false;
 let unsubs=[],records={events:[],personalEvents:[],vacations:[],timetable:[],examinations:[],board:[],examScopes:[],weeklyPlans:[]};
-let notificationSettings={notificationsEnabled:false,notificationTime:'18:00'};
+let platform=null, enrolContext=null;
+const defaultNotifications=()=>({notificationsEnabled:false,notificationTime:'18:00',deadlinePrevious:true,deadlineToday:true,testTomorrow:true,studyToday:true,annual:true,deadlineTodayTime:'07:00',testTime:'20:00',studyTime:'17:00',studyLead:30});
+let notificationSettings=defaultNotifications();
 const fmt=d=>d.slice(5).replace('-','/');
 function showTab(name){for(const item of document.querySelectorAll('main > section'))item.hidden=item.id!==name;for(const b of document.querySelectorAll('.tabs button')){const active=b.dataset.tab===name;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false');}window.scrollTo(0,0);renderMine();}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
@@ -990,7 +1043,7 @@ function renderDraftRows(){
      if(!state.expanded.has(row.id)){
        const compact=elem('div','','draft-compact '+kindClass);compact.dataset.rowId=row.id;
        const desc=elem('div');
-       desc.append(elem('div',(row.kind==='memorization'?'暗記':'課題')+(row.done?' · 完了済み':''),'kind-label'),elem('strong',row.title));
+       desc.append(elem('div',(row.kind==='memorization'?'暗記':'課題')+(row.done?' · 完了済み':'')+(row.startTime?' · '+row.startTime+'開始':''),'kind-label'),elem('strong',row.title));
        const actions=elem('div','','draft-compact-actions'),edit=elem('button','編集','secondary');
        edit.setAttribute('aria-label',row.title+'を編集');edit.onclick=()=>{state.expanded.add(row.id);renderDraftRows();const field=document.querySelector('[data-row-id="'+row.id+'"] input[type=text]');field?.focus({preventScroll:true});};
        actions.append(elem('span',row.minutes+'分'),edit);compact.append(desc,actions);day.append(compact);continue;
@@ -1013,7 +1066,9 @@ function renderDraftRows(){
      const del=elem('button','削除','danger');del.setAttribute('aria-label',row.title+'を計画から削除');del.onclick=()=>{state.draft=state.draft.filter(r=>r.id!==row.id);state.expanded.delete(row.id);renderDraftRows();renderSummary();};
      const close=elem('button','閉じる','secondary');close.onclick=()=>{state.expanded.delete(row.id);renderDraftRows();renderSummary();};
      const actions=elem('div','','draft-button-group');actions.append(close,del);
-     line.append(first,dateLabel,timeLabel,actions);day.append(line);
+     const startLabel=elem('label','開始時刻（任意・通知用）','study-start-label'),startInput=elem('input');
+     startInput.type='time';startInput.value=row.startTime||'';startInput.setAttribute('aria-label',row.title+' 開始時刻');startInput.onchange=()=>{if(startInput.value)row.startTime=startInput.value;else delete row.startTime;clearStatus('edit-status');renderSummary();};startLabel.append(startInput);
+     line.append(first,dateLabel,timeLabel,actions,startLabel);day.append(line);
    }
    target.append(day);
  }
@@ -1032,7 +1087,7 @@ function weekPayload(s){
  const rows={};
  for(const r of s.draft){
    const row={title:r.title.trim(),kind:r.kind,date:r.date,minutes:r.minutes,done:!!r.done};
-   for(const key of ['subject','taskId','seriesId','itemId','due'])if(r[key])row[key]=r[key];
+   for(const key of ['subject','taskId','seriesId','itemId','due','startTime'])if(r[key])row[key]=r[key];
    if(Number.isInteger(r.stage)&&r.stage>=0)row.stage=r.stage;
    rows[r.id]=row;
  }
@@ -1079,7 +1134,7 @@ function renderMine(){
  const sorted=[...plans].sort((a,b)=>$('plan-order').value==='task'?a.title.localeCompare(b.title,'ja')||a.date.localeCompare(b.date):a.date.localeCompare(b.date)||a.title.localeCompare(b.title,'ja'));
  if(!sorted.length)pl.append(elem('div','まだ計画がありません。下の「1週間の勉強計画を作る」から作成できます。','empty'));
  for(const p of sorted){
-   const r=elem('div','','row'),txt=elem('div');txt.append(elem('h3',p.title),elem('p',fullDate(p.date)+' · '+p.minutes+'分 · '+(p.kind==='memorization'?'暗記':'課題'),'muted'));
+   const r=elem('div','','row'),txt=elem('div');txt.append(elem('h3',p.title),elem('p',fullDate(p.date)+' · '+(p.startTime?p.startTime+'開始 · ':'')+p.minutes+'分 · '+(p.kind==='memorization'?'暗記':'課題'),'muted'));
    const bs=elem('div','','saved-actions'),done=elem('button',p.done?'完了済み':'完了にする',p.done?'secondary':'');
    done.setAttribute('aria-pressed',String(p.done));
    done.onclick=async()=>{done.disabled=true;try{await togglePlanDone(p);showStatus('personal-message','完了状態を保存しました。','info');}catch(e){showStatus('personal-message',friendlyError(e));}finally{done.disabled=false;}};
@@ -1145,9 +1200,11 @@ function domainOK(email){
  return at>0&&str.slice(at+1)===SCHOOL_DOMAIN.toLowerCase();
 }
 function showLoading(msg='ログイン状態を確認しています…'){
+ $('enrol-form').hidden=true;
  $('loading-message').textContent=msg;$('loading').hidden=false;$('login-screen').hidden=true;$('app-container').hidden=true;
 }
 function showLogin(msg='',user=null,needsVerification=false,showUid=false){
+ $('enrol-form').hidden=true;enrolContext=null;
  $('loading').hidden=true;$('app-container').hidden=true;$('login-screen').hidden=false;
  $('auth-form').hidden=!!user;$('login-extra').hidden=!user;
  $('verify-check-btn').hidden=!user;$('resend-btn').hidden=!needsVerification;
@@ -1162,7 +1219,7 @@ function setAuthBusy(busy){
 function detachSession(){
  ready=false;connected=false;
  for(const off of unsubs){try{off();}catch{}}
- unsubs=[];member=null;paths=null;store=null;sessionUid=null;
+ unsubs=[];member=null;paths=null;store=null;sessionUid=null;platform=null;enrolContext=null;
  $('app-container').hidden=true;
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
 }
@@ -1170,7 +1227,7 @@ function clearUserData(){
  selected=today;month=changeMonth(today,0);$('search').value='';$('subject-filter').value='';$('scope-filter').value='';
  events=[];vacations=[];exams=[];timetable={};taskRows=[];plans.splice(0);progress.clear();weeklyRecords.clear();plannerStates.clear();state=null;
  for(const name of Object.keys(records))records[name]=[];
- notificationSettings={notificationsEnabled:false,notificationTime:'18:00'};
+ notificationSettings=defaultNotifications();
  for(const id of ['month-grid','agenda','board-list','scope-list','task-list','plan-list','draft-days','result-summary','calendar-task-choices','manual-list','memory-list','capacity-days','timetable-inputs','exam-list','vacation-list','trash-list','recent-history','history-content'])$(id).replaceChildren();
  for(const id of ['event-form','board-form','scope-form','exam-form','vacation-form','notification-form'])$(id).reset();
  $('login-uid').textContent='';$('auth-password').value='';$('account-summary').textContent='';
@@ -1200,6 +1257,93 @@ function updateConnection(value){
  $('connection-indicator').textContent=connected?'🟢 オンライン':'🔴 オフライン';
  $('connection-indicator').classList.toggle('online',connected);
 }
+let pendingYearWrite=false;
+function platformOK(p){
+ return p&&Number.isInteger(p.year)&&p.year>=2026&&Number.isInteger(p.grade)&&p.grade>=1&&p.grade<=6&&typeof p.gradeId==='string'&&/^[A-Za-z0-9_-]{1,120}$/.test(p.gradeId)&&p.classes&&Object.entries(p.classes).length>0&&Object.entries(p.classes).every(([id,label])=>/^[A-Za-z0-9_-]{1,120}$/.test(id)&&typeof label==='string'&&/^[A-Z]$/.test(label));
+}
+function membershipCurrent(m,p){
+ return !!m&&m.active===true&&(m.year===p.year||(m.year===undefined&&p.year===2026))&&m.gradeId===p.gradeId&&Object.hasOwn(p.classes,m.classId);
+}
+function fillClassOptions(el,p,select=''){
+ el.replaceChildren();const placeholder=elem('option','選択してください');placeholder.value='';el.append(placeholder);
+ for(const [id,label] of Object.entries(p.classes).sort((a,b)=>a[1].localeCompare(b[1]))){const o=elem('option',p.grade+'年 '+label+'組');o.value=id;el.append(o);}
+ el.value=select;
+}
+function showEnrol(user,p,m){
+ showLogin(m?'新年度になりました。新しい所属クラスを登録してください。':'メール確認が完了しました。所属クラスを登録してください。',user,false,false);
+ enrolContext={uid:user.uid,platform:p,member:m,epoch:sessionEpoch};
+ $('enrol-year').textContent=p.year+'年度・'+p.grade+'年生';
+ fillClassOptions($('enrol-class'),p);$('enrol-form').hidden=false;
+ $('verify-check-btn').hidden=true;
+}
+$('enrol-form').onsubmit=async e=>{
+ e.preventDefault();const c=enrolContext,btn=$('enrol-submit');if(!c||btn.disabled)return;
+ const classId=$('enrol-class').value;if(!Object.hasOwn(c.platform.classes,classId))return;
+ if(!confirm(c.platform.grade+'年'+c.platform.classes[classId]+'組で登録しますか？ 年度内は利用者自身で変更できません。'))return;
+ btn.disabled=true;
+ try{
+  if(auth.currentUser?.uid!==c.uid||c.epoch!==sessionEpoch)throw Error('ログインが変更されました。');
+  const latest=(await db.ref('v2/platform').once('value')).val();
+  if(!platformOK(latest)||latest.year!==c.platform.year||!Object.hasOwn(latest.classes,classId))throw Error('年度設定が変更されました。再読み込みしてください。');
+  if(auth.currentUser?.uid!==c.uid||c.epoch!==sessionEpoch)return;
+  const role=c.member?.role==='admin'?'admin':'student';
+  await db.ref('v2/members/'+assertKey(c.uid)).set({active:true,classId,gradeId:latest.gradeId,role,year:latest.year});
+  if(c.epoch===sessionEpoch)await enterSession(auth.currentUser);
+ }catch(error){if(c.epoch===sessionEpoch)showStatus('login-message',friendlyError(error));}finally{btn.disabled=false;}
+};
+function renderPlatformSettings(){
+ const p=platform;if(!p||!member)return;
+ const label=p.grade+String(p.classes[member.classId]||'');
+ $('class-logo').textContent=label;$('class-title').textContent=label+'カレンダー';document.title=label+'カレンダー';
+ $('account-summary').textContent=p.year+'年度 ／ '+p.grade+'年 '+p.classes[member.classId]+'組';
+ $('year-admin').hidden=member.role!=='admin';
+ if(member.role==='admin'){
+  $('year-current').textContent='現在：'+p.year+'年度・'+p.grade+'年生';
+  $('year-next').value=p.year+1;$('grade-next').value=p.grade+1;
+  $('year-classes').value=Object.values(p.classes).sort().join(', ');
+  $('year-submit').disabled=p.grade>=6;$('year-submit').textContent=p.grade>=6?'6年生のため進級更新不可':'年度更新を実行する';
+  fillClassOptions($('correction-class'),p);
+ }
+}
+$('year-form').onsubmit=async e=>{
+ e.preventDefault();const p=platform,epoch=sessionEpoch,btn=$('year-submit');if(btn.disabled||!p)return;
+ try{
+  ensureWrite();if(member.role!=='admin'||p.grade>=6)throw Error('年度更新は管理者のみ実行できます。');
+  const letters=$('year-classes').value.split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);
+  if(!letters.length||letters.length>26||new Set(letters).size!==letters.length||letters.some(x=>!/^[A-Z]$/.test(x)))throw Error('重複しない半角英字をカンマ区切りで入力してください。');
+  const year=p.year+1,grade=p.grade+1;
+  if(!confirm(year+'年度・'+grade+'年生に切り替えます。全員が新クラスを選択し直します。旧年度の共有データは保持されます。よろしいですか？'))return;
+  if(prompt('誤操作防止のため、更新後の年度（'+year+'）を入力してください。')!==String(year))throw Error('確認入力が一致しません。更新を取り消しました。');
+  btn.disabled=true;
+  const classes=Object.fromEntries(letters.map(l=>['y'+year+'-'+grade+l,l]));
+  pendingYearWrite=true;
+  await db.ref('v2/platform').set({year,grade,gradeId:'y'+year+'-grade'+grade,classes,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+  pendingYearWrite=false;
+  if(epoch===sessionEpoch)await enterSession(auth.currentUser);
+ }catch(error){
+  if(pendingYearWrite){
+   pendingYearWrite=false;
+   // A rejected optimistic write must not leave the client in the uncommitted year.
+   try{const actual=(await db.ref('v2/platform').once('value')).val();if(epoch===sessionEpoch&&platformOK(actual)&&actual.year!==p.year){await enterSession(auth.currentUser);return;}}catch{}
+  }
+  if(epoch===sessionEpoch)showStatus('year-message',friendlyError(error));
+ }finally{if(epoch===sessionEpoch)btn.disabled=platform?.grade>=6;}
+};
+$('correction-form').onsubmit=async e=>{
+ e.preventDefault();const p=platform,epoch=sessionEpoch,btn=e.submitter;if(btn.disabled||!p)return;
+ try{
+  ensureWrite();if(member.role!=='admin')throw Error('管理者のみ修正できます。');
+  const uid=assertKey($('correction-uid').value.trim(),'UID'),classId=$('correction-class').value;
+  if(!Object.hasOwn(p.classes,classId))throw Error('クラスを選択してください。');
+  const ref=db.ref('v2/members/'+uid),old=(await ref.once('value')).val();
+  if(!old||old.active!==true)throw Error('登録済みの有効なUIDを指定してください。');
+  if(epoch!==sessionEpoch)return;
+  if(!confirm('対象利用者の所属を'+p.grade+'年'+p.classes[classId]+'組へ修正しますか？'))return;
+  btn.disabled=true;
+  await ref.set({active:true,classId,gradeId:p.gradeId,year:p.year,role:old.role==='admin'?'admin':membershipCurrent(old,p)&&old.role==='hr'?'hr':'student'});
+  if(epoch===sessionEpoch){$('correction-uid').value='';showStatus('correction-message','所属を修正しました。','info');}
+ }catch(error){if(epoch===sessionEpoch)showStatus('correction-message',friendlyError(error));}finally{if(epoch===sessionEpoch)btn.disabled=false;}
+};
 async function enterSession(user){
  const epoch=++sessionEpoch;
  detachSession();clearUserData();
@@ -1217,9 +1361,17 @@ async function enterSession(user){
   await withTimeout(current.getIdToken(true),15000,'認証の確認に時間がかかっています。');
   if(epoch!==sessionEpoch)return;
   store=new CalendarStore({db,auth,serverTimestamp:firebase.database.ServerValue.TIMESTAMP});
-  const nextMember=await withTimeout(store.membership(),15000,'クラス登録の確認に時間がかかっています。');
+  const [platformSnap,memberSnap]=await withTimeout(Promise.all([db.ref('v2/platform').once('value'),db.ref('v2/members/'+assertKey(current.uid)).once('value')]),15000,'所属設定の確認に時間がかかっています。');
   if(epoch!==sessionEpoch)return;
-  member=nextMember;sessionUid=current.uid;paths={...store.paths(member),weeklyPlans:'v2/users/'+assertKey(current.uid)+'/weeklyPlans'};
+  const nextPlatform=platformSnap.val(),nextMember=memberSnap.val();
+  if(!platformOK(nextPlatform))throw Error('年度設定が未登録または不正です。管理者へ確認してください。');
+  if(nextMember&&nextMember.active!==true)throw Error('利用が停止されています。管理者へ確認してください。');
+  if(!membershipCurrent(nextMember,nextPlatform)){
+    // A legacy record with a wrong initial class needs administrator correction.
+    if(nextMember&&(nextMember.year===nextPlatform.year||(nextMember.year===undefined&&nextPlatform.year===2026)))throw Error('所属情報が現在の年度設定と一致しません。管理者へ修正を依頼してください。');
+    showEnrol(current,nextPlatform,nextMember);return;
+  }
+  platform=nextPlatform;member=nextMember;sessionUid=current.uid;paths={...store.paths(member),weeklyPlans:'v2/users/'+assertKey(current.uid)+'/weeklyPlans'};
   showLoading('カレンダーと個人データを読み込んでいます…');
   const firstLoads=[];
   for(const name of Object.keys(records)){
@@ -1233,24 +1385,29 @@ async function enterSession(user){
    if(ready)renderMine();
   }));
   firstLoads.push(subscribeValue(db.ref(paths.settings),epoch,value=>{
-   notificationSettings={notificationsEnabled:value?.notificationsEnabled===true,notificationTime:value?.notificationTime||'18:00'};
+   notificationSettings={...defaultNotifications(),...(value||{})};
    if(!settingsDirty)renderNotificationSettings();
   }));
   const conn=db.ref('.info/connected'),connFn=snap=>{if(epoch===sessionEpoch)updateConnection(snap.val());};
   conn.on('value',connFn);unsubs.push(()=>conn.off('value',connFn));
+  const platformRef=db.ref('v2/platform'),platformFn=snap=>{
+   if(epoch!==sessionEpoch||pendingYearWrite)return;
+   const p=snap.val();if(!platformOK(p)||p.year!==platform?.year||p.gradeId!==platform?.gradeId){
+    enterSession(auth.currentUser);
+   }
+  };
+  platformRef.on('value',platformFn);unsubs.push(()=>platformRef.off('value',platformFn));
   const memberRef=db.ref('v2/members/'+current.uid);
   const memberFn=snap=>{
    if(epoch!==sessionEpoch)return;
    const m=snap.val();
-   if(!m?.active||m.classId!==member?.classId||m.gradeId!==member?.gradeId||m.role!==member?.role){
-    ++sessionEpoch;detachSession();clearUserData();showLogin('クラス登録または権限が変更されました。「確認済みか再チェック」でログインし直してください。',auth.currentUser,false,true);
-   }
+   if(!m?.active||m.classId!==member?.classId||m.gradeId!==member?.gradeId||m.role!==member?.role||m.year!==member?.year){enterSession(auth.currentUser);}
   };
   memberRef.on('value',memberFn);unsubs.push(()=>memberRef.off('value',memberFn));
   await withTimeout(Promise.all(firstLoads),20000,'データ読み込みに時間がかかっています。通信・ルール・クラス登録を確認してください。');
   if(epoch!==sessionEpoch)return;
   ready=true;refreshData('all');switchWeek(today);
-  $('account-summary').textContent='クラス：'+member.classId+' ／ 学年：'+member.gradeId;
+  renderPlatformSettings();applyDisplayMode();refreshPushState();
   $('account-role').textContent=member.role==='admin'?'管理者':member.role==='hr'?'HR委員':'メンバー';
   $('tt-admin').hidden=$('exam-admin').hidden=!isHR();
   $('management-label').textContent=isHR()?'時間割・試験・休業期間を編集可能です。':'休業期間を編集可能です。時間割・試験の編集はHR・管理者のみです。';
@@ -1284,6 +1441,7 @@ async function authAction(action){
    const current=auth.currentUser;if(!current||!domainOK(current.email))throw Error('ログインしてください。');
    await current.sendEmailVerification();showStatus('login-message','確認メールを再送信しました。','info');return;
   }else if(action==='logout'){
+   await disconnectPushOnLogout();
    ++sessionEpoch;detachSession();clearUserData();await auth.signOut();showLogin('ログアウトしました。');return;
   }
   setAuthBusy(false);await enterSession(auth.currentUser);
@@ -1348,15 +1506,110 @@ function refreshData(name){
  renderTrash();renderRecentHistory();
 }
 function renderNotificationSettings(){
- $('notify-on').value=notificationSettings.notificationsEnabled?'on':'off';
- $('notify-time').value=notificationSettings.notificationTime;
+ const n=notificationSettings;
+ $('notify-on').value=n.notificationsEnabled?'on':'off';$('notify-time').value=n.notificationTime;
+ for(const [id,k] of [['notify-previous','deadlinePrevious'],['notify-today','deadlineToday'],['notify-test','testTomorrow'],['notify-study','studyToday'],['notify-annual','annual']])$(id).checked=n[k]!==false;
+ for(const [id,k] of [['notify-today-time','deadlineTodayTime'],['notify-test-time','testTime'],['notify-study-time','studyTime']])$(id).value=n[k];
+ $('notify-study-lead').value=String([15,30,60].includes(n.studyLead)?n.studyLead:30);
 }
 let settingsDirty=false;
 $('notification-form').oninput=()=>{settingsDirty=true;};
 $('notification-form').onsubmit=async e=>{
  e.preventDefault();const button=e.submitter;button.disabled=true;const epoch=sessionEpoch;
- try{ensureWrite();await store.setSettings(paths.settings,{notificationsEnabled:$('notify-on').value==='on',notificationTime:$('notify-time').value});if(epoch!==sessionEpoch)return;settingsDirty=false;showStatus('notification-message','希望時刻を保存しました（自動配信はまだ未接続です）。','info');}
- catch(error){if(epoch===sessionEpoch)showStatus('notification-message',friendlyError(error));}finally{if(epoch===sessionEpoch)button.disabled=false;}
+ try{
+  ensureWrite();
+  const n={notificationsEnabled:$('notify-on').value==='on',notificationTime:$('notify-time').value,
+   deadlinePrevious:$('notify-previous').checked,deadlineToday:$('notify-today').checked,testTomorrow:$('notify-test').checked,studyToday:$('notify-study').checked,annual:$('notify-annual').checked,
+   deadlineTodayTime:$('notify-today-time').value,testTime:$('notify-test-time').value,studyTime:$('notify-study-time').value,studyLead:Number($('notify-study-lead').value)};
+  await db.ref(paths.settings).set(n);if(epoch!==sessionEpoch)return;settingsDirty=false;showStatus('notification-message','通知設定を保存しました。端末の通知許可も確認してください。','info');
+ }catch(error){if(epoch===sessionEpoch)showStatus('notification-message',friendlyError(error));}finally{if(epoch===sessionEpoch)button.disabled=false;}
+};
+const displayKey=()=> 'calendar-display:'+firebaseConfig.projectId;
+function applyDisplayMode(){
+ let mode='scroll';try{if(localStorage.getItem(displayKey())==='fit')mode='fit';}catch{}
+ $('calendar-display').value=mode;$('monthly-panel').classList.toggle('fit-mode',mode==='fit');if(mode==='fit')$('month-scroll').scrollLeft=0;
+}
+$('calendar-display').onchange=()=>{
+ const mode=$('calendar-display').value;let persisted=true;
+ try{localStorage.setItem(displayKey(),mode);}catch{persisted=false;}
+ $('monthly-panel').classList.toggle('fit-mode',mode==='fit');if(mode==='fit')$('month-scroll').scrollLeft=0;
+ showStatus('display-message',persisted?'この端末の表示設定を保存しました。':'表示を変更しました。この端末では設定を保存できません。','info');
+};
+function pushSupported(){return window.isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
+function pushConfigured(){return typeof VAPID_PUBLIC_KEY==='string'&&/^[A-Za-z0-9_-]{87}$/.test(VAPID_PUBLIC_KEY);}
+function deviceId(){
+ const k='calendar-push-device:'+firebaseConfig.projectId;
+ let id=localStorage.getItem(k);if(!id){id=crypto.randomUUID();localStorage.setItem(k,id);}return assertKey(id,'端末ID');
+}
+function validPushEndpoint(endpoint){
+ try{
+  const u=new URL(endpoint);return u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&!u.hash&&u.pathname!=='/'&&(/^(fcm\.googleapis\.com|web\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)$/.test(u.hostname));
+ }catch{return false;}
+}
+function vapidBytes(s){const raw=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+async function getPushRegistration(){
+ const scope=new URL('./',location.href);
+ const reg=await navigator.serviceWorker.register('./sw.js',{scope:scope.pathname});
+ // Wait for the specific worker, not another application's broader scope.
+ if(reg.active)return reg;
+ const worker=reg.installing||reg.waiting;
+ if(!worker)throw Error('通知用のService Workerを読み込めません。');
+ await withTimeout(new Promise((resolve,reject)=>{
+  const stateChange=()=>{if(worker.state==='activated')resolve();if(worker.state==='redundant')reject(Error('通知用Service Workerを起動できません。'));};
+  worker.addEventListener('statechange',stateChange);stateChange();
+ }),15000,'通知用Service Workerの起動がタイムアウトしました。');
+ return reg;
+}
+async function refreshPushState(){
+ const epoch=sessionEpoch;
+ $('push-enable').disabled=true;$('push-disable').disabled=true;
+ if(!pushSupported()){$('push-state').textContent='このブラウザでは通知を利用できません。iPad/iPhoneはホーム画面に追加して開いてください。';return;}
+ if(!pushConfigured()){$('push-state').textContent='配信設定が未入力です。管理者によるVAPID公開鍵の設定が必要です。';return;}
+ try{
+  const reg=await getPushRegistration();const sub=await reg.pushManager.getSubscription();
+  if(epoch!==sessionEpoch||!ready)return;
+  let saved=null;try{saved=(await db.ref('v2/users/'+sessionUid+'/pushDevices/'+deviceId()).once('value')).val();}catch{}
+  if(epoch!==sessionEpoch||!ready)return;
+  const enabled=Notification.permission==='granted'&&sub&&saved?.endpoint===sub.endpoint;
+  $('push-state').textContent=enabled?'この端末は通知登録済みです（配信には送信処理の設定も必要）。':Notification.permission==='denied'?'通知が拒否されています。端末の許可設定を確認してください。':'この端末は通知未登録です。';
+  $('push-enable').disabled=enabled||Notification.permission==='denied';$('push-disable').disabled=!sub&&!saved;
+ }catch(error){if(epoch===sessionEpoch){$('push-state').textContent='通知準備に失敗しました。管理者へ確認してください。';$('push-enable').disabled=false;}}
+}
+$('push-enable').onclick=async()=>{
+ const epoch=sessionEpoch,btn=$('push-enable');btn.disabled=true;
+ try{
+  ensureWrite();if(!pushSupported()||!pushConfigured())throw Error('通知配信設定が未完了です。');
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted')throw Error('通知を許可しない場合、配信されません。');
+  if(epoch!==sessionEpoch)return;
+  const reg=await getPushRegistration();
+  let sub=await reg.pushManager.getSubscription();
+  if(sub){
+   const old=sub.options.applicationServerKey;
+   if(old&&Array.from(new Uint8Array(old)).join(',')!==Array.from(vapidBytes(VAPID_PUBLIC_KEY)).join(',')){await sub.unsubscribe();sub=null;}
+  }
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidBytes(VAPID_PUBLIC_KEY)});
+  if(epoch!==sessionEpoch)return;
+  const j=sub.toJSON();if(!validPushEndpoint(j.endpoint)||!j.keys?.p256dh||!j.keys?.auth)throw Error('この通知サービスには対応していません。');
+  await db.ref('v2/users/'+sessionUid+'/pushDevices/'+deviceId()).set({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+  if(epoch===sessionEpoch){showStatus('push-message','この端末を通知先として登録しました。通知全体もONにしてください。','info');await refreshPushState();}
+ }catch(error){if(epoch===sessionEpoch){showStatus('push-message',friendlyError(error));btn.disabled=false;}}
+};
+async function disconnectPushOnLogout(){
+ if(!pushSupported()||!auth?.currentUser)return;
+ const uid=auth.currentUser.uid;
+ try{
+  const reg=await navigator.serviceWorker.getRegistration(new URL('./',location.href).href);
+  if(reg&&reg.scope===new URL('./',location.href).href){const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();}
+ }catch{}
+ try{if(db&&connected)await withTimeout(db.ref('v2/users/'+uid+'/pushDevices/'+deviceId()).remove(),3000,'通知解除タイムアウト');}catch{}
+}
+$('push-disable').onclick=async()=>{
+ const epoch=sessionEpoch;try{
+  ensureWrite();const reg=await getPushRegistration();const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();
+  if(epoch!==sessionEpoch)return;
+  await db.ref('v2/users/'+sessionUid+'/pushDevices/'+deviceId()).remove();showStatus('push-message','この端末への通知を停止しました。','info');
+ }catch(error){if(epoch===sessionEpoch)showStatus('push-message',friendlyError(error));}finally{if(epoch===sessionEpoch)await refreshPushState();}
 };
 async function togglePlanDone(p){
  ensureWrite();const epoch=sessionEpoch;const saved=weeklyRecords.get(p.group);if(!saved||saved._meta.state!=='active'||!saved.rows?.[p.id])throw Error('計画が変更されています。');
