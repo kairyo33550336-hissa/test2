@@ -1,0 +1,1 @@
+{"name":"4b-notification-probe","private":true,"type":"module","scripts":{"keys":"node generate-keys.mjs","notify":"node notify.mjs"},"dependencies":{"web-push":"3.6.7"}}

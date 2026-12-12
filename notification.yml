@@ -1,0 +1,40 @@
+name: Calendar notifications
+on:
+  schedule:
+    - cron: '7,17,27,37,47,57 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run = count only / test = test one UID / send = eligible reminders'
+        type: choice
+        default: dry-run
+        options: [dry-run, test, send]
+permissions:
+  contents: read
+concurrency:
+  group: calendar-notifications
+  cancel-in-progress: false
+jobs:
+  deliver:
+    if: github.event_name != 'schedule' || vars.NOTIFY_SCHEDULE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Dispatch
+        run: node notify.mjs
+        env:
+          NOTIFY_MODE: ${{ github.event_name == 'schedule' && 'send' || inputs.mode }}
+          TEST_UID: ${{ secrets.TEST_UID }}
+          FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+          NOTIFY_PASSWORD: ${{ secrets.NOTIFY_PASSWORD }}
+          NOTIFY_UID: ${{ secrets.NOTIFY_UID }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
