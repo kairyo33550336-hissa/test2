@@ -1143,6 +1143,79 @@ function currentEditCheck(){
  if(!state.draft||!state.editCapacities)return null;
  return validateWeeklyEdits({start:state.start,capacities:state.editCapacities,rows:state.draft,existing:otherPlans()});
 }
+function renderStudyTimeTable(target, daily, label = '') {
+ const box = elem('details');
+ box.style.cssText = 'margin:10px 0;padding:8px;border:1px solid #dbe3ed;border-radius:8px;';
+
+ const summary = elem('summary',
+   '勉強時間の配分一覧' + (label ? '（' + label + '）' : '')
+ );
+ summary.style.cssText = 'font-weight:600;cursor:pointer;';
+ box.append(summary);
+
+ const wrap = elem('div');
+ wrap.style.cssText = 'overflow-x:auto;margin-top:8px;';
+
+ const table = elem('table');
+ table.style.cssText = 'width:100%;border-collapse:collapse;font-size:12px;';
+
+ function addRow(values, header = false, over = false) {
+   const tr = elem('tr');
+
+   values.forEach((value, i) => {
+     const cell = elem(header ? 'th' : 'td', String(value));
+
+     cell.style.cssText =
+       'padding:6px 4px;border-bottom:1px solid #dbe3ed;white-space:nowrap;' +
+       'text-align:' + (i === 0 ? 'left' : 'right') + ';';
+
+     if (header) cell.style.fontWeight = 'bold';
+
+     if (over && i === 3) {
+       cell.style.color = '#dc2626';
+       cell.style.fontWeight = 'bold';
+     }
+
+     tr.append(cell);
+   });
+
+   table.append(tr);
+ }
+
+ addRow(['日付', '可能', '計画', '残り'], true);
+
+ let totalCapacity = 0;
+ let totalPlanned = 0;
+
+ for (const d of daily) {
+   const capacity = Number(d.capacity || 0);
+   const planned = Number(d.planned || 0) + Number(d.existing || 0);
+   const remaining = capacity - planned;
+
+   totalCapacity += capacity;
+   totalPlanned += planned;
+
+   addRow([
+     fullDate(d.date),
+     capacity + '分',
+     planned + '分',
+     remaining + '分'
+   ], false, remaining < 0);
+ }
+
+ const totalRemaining = totalCapacity - totalPlanned;
+
+ addRow([
+   '合計',
+   totalCapacity + '分',
+   totalPlanned + '分',
+   totalRemaining + '分'
+ ], true, totalRemaining < 0);
+
+ wrap.append(table);
+ box.append(wrap);
+ target.append(box);
+}
 function renderSummary(){
  const target=$('result-summary');target.replaceChildren();
  if(state.draft===null){
@@ -1155,6 +1228,7 @@ function renderSummary(){
  try{
    const check=currentEditCheck();
    const daily=check.daily;
+   renderStudyTimeTable(target, daily);
    if(state.result?.removedMemory.length){
      addListMessage(target,'勉強計画がオーバーしています。次の暗記を削除して、課題を優先した勉強計画を作成しました（自動作成時）。',state.result.removedMemory.map(r=>fullDate(r.date)+' の「'+r.title+'」（'+r.minutes+'分）の暗記を削除'),'banner');
    }
@@ -1292,7 +1366,30 @@ function renderMine(){
    select.value=progress.get(t.id)||'not-started';select.onchange=async()=>{select.disabled=true;try{ensureWrite();await store.setProgress(paths.progress,t.id,select.value);showStatus('personal-message','進捗を保存しました。','info');}catch(e){showStatus('personal-message',friendlyError(e));select.value=progress.get(t.id)||'not-started';}finally{select.disabled=false;}};item.append(text,select);list.append(item);
  }
  const pl=$('plan-list'),mode=$('plan-order').value,opened=foldSnapshot(pl,mode);pl.replaceChildren();pl.dataset.foldMode=mode;renderCatchup();foldTools($('saved-fold-tools'),pl);
- if(!plans.length)pl.append(elem('div','まだ計画がありません。下の「勉強計画を作る」から作成できます。','empty'));
+ // 保存済み勉強計画の時間配分一覧
+for (const [start, saved] of [...weeklyRecords.entries()]
+  .sort((a, b) => a[0].localeCompare(b[0]))) {
+
+ if (saved._meta.state !== 'active') continue;
+
+ const span = whole(saved.span, 1, 60) ? saved.span : 7;
+
+ const daily = weeklyDates(start, span).map((date, i) => ({
+   date,
+   capacity: Number(saved.capacities?.['d' + i] ?? 0),
+   planned: plans
+     .filter(p => p.date === date)
+     .reduce((sum, p) => sum + Number(p.minutes || 0), 0),
+   existing: 0
+ }));
+
+ renderStudyTimeTable(
+   pl,
+   daily,
+   fullDate(start) + '〜' + fullDate(addDays(start, span - 1))
+ );
+}
+if(!plans.length)pl.append(elem('div','まだ計画がありません。下の「勉強計画を作る」から作成できます。','empty'));
  for(const [key,rows] of planGroups(plans,mode)){
    const [fold,body]=planFold(key,rows,mode,opened?opened.has(key):mode==='date'&&key===localToday());
    for(const p of rows){
