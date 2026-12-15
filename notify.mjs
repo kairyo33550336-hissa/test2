@@ -136,9 +136,14 @@ export async function dispatch({client,send,mode='dry-run',testUid='',now=Date.n
       taskDue||testDue?classData(classPath+'/events'):[],
       taskDue||testDue?client.get(base+'/events').then(currentRecords):[],
       testDue?classData(classPath+'/examinations'):[],
-      n.studyToday!==false?client.get(base+'/weeklyPlans',{orderBy:'$key',startAt:addDay(day,-6),endAt:addDay(day,1)}).then(currentRecords):[],
+      n.studyToday!==false?client.get(base+'/weeklyPlans',{orderBy:'$key',startAt:addDay(day,-59),endAt:addDay(day,1)}).then(currentRecords):[],
       taskDue?client.get(base+'/progress').then(v=>v||{}):{}
      ]);
+     if(taskDue&&keyOK(platform.gradeId)){
+      const scopes=await classData('v2/grades/'+platform.gradeId+'/examScopes');
+      const longTasks=scopes.filter(x=>x.scopeType==='long'&&dateOK(x.due)).map(x=>({tag:'task',date:x.due,id:'grade-'+x.id}));
+      shared=shared.concat(longTasks);
+     }
     }
     candidates=notificationCandidates({now,platform,member:m,settings,shared,personal,exams,plans,progress});
    }
