@@ -199,12 +199,13 @@ dialog input,dialog label,dialog .live-card,.week-picker label{min-width:0;max-w
 .month-controls .action-row{flex-wrap:wrap}
 }
 
+.plan-fold-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.plan-fold-tools button{font-size:.78rem;padding:5px 9px;min-height:32px}.plan-fold-tools label{font-size:.8rem}.plan-fold-tools select{font-size:.85rem}.plan-fold{border:1px solid #dce3eb;border-radius:7px;margin:6px 0;overflow:hidden}.plan-fold>summary{cursor:pointer;padding:10px;background:#f4f7fb;overflow-wrap:anywhere;font-weight:600}.plan-fold>summary small{display:block;font-weight:400;color:#596779;margin:3px 0 0 17px}.plan-fold-body{padding:2px 9px}.plan-fold .plan-child{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid #e8edf2;font-size:.82rem;min-width:0}.plan-child:last-child{border-bottom:0}.plan-child>span{min-width:0;overflow-wrap:anywhere}.plan-child .saved-actions,.plan-child .draft-compact-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;flex-shrink:0}.plan-child button{font-size:.72rem;padding:4px 7px;min-height:30px}.plan-fold .draft-edit-row{margin:5px 0}.plan-child.is-done>span{color:#65717c;text-decoration:line-through}
 </style>
 </head>
 <body>
 <div id="loading" class="loading" role="status"><div><div class="logo-icon">WC</div><h2>WaseCal131を準備中</h2><p id="loading-message">ログイン状態を確認しています…</p><progress></progress></div></div>
 <div id="login-screen" class="card" hidden>
- <h1>WaseCal131</h1><p class="muted">Ver.2.2 · 学校アカウント</p>
+ <h1>WaseCal131</h1><p class="muted">Ver.2.2.1 · 学校アカウント</p>
  <form id="auth-form" class="live-form"><label>学校メールアドレス<input id="auth-email" type="email" autocomplete="username" required></label>
   <label>パスワード<input id="auth-password" type="password" autocomplete="current-password" required></label>
   <button type="submit" id="login-btn">ログイン</button>
@@ -221,7 +222,7 @@ dialog input,dialog label,dialog .live-card,.week-picker label{min-width:0;max-w
  <p class="muted" style="margin-top:12px">確認済みの学校メールと所属クラスの選択が必要です。</p>
 </div>
 <div id="app-container" hidden>
-<header class="top"><div class="topinner"><div class="logo"><span class="logo-icon" id="class-logo">WC</span><div><strong id="class-title">WaseCal131</strong><small id="class-subtitle">Ver.2.2</small></div></div><span id="connection-indicator">接続確認中</span></div></header>
+<header class="top"><div class="topinner"><div class="logo"><span class="logo-icon" id="class-logo">WC</span><div><strong id="class-title">WaseCal131</strong><small id="class-subtitle">Ver.2.2.1</small></div></div><span id="connection-indicator">接続確認中</span></div></header>
 <nav class="tabs" aria-label="メインメニュー">
 <button data-tab="calendar" class="active"><span class="nav-icon">▦</span>カレンダー</button>
 <button data-tab="board"><span class="nav-icon">▤</span>掲示板</button>
@@ -271,7 +272,7 @@ dialog input,dialog label,dialog .live-card,.week-picker label{min-width:0;max-w
 </section>
 <section id="mine" class="stack" hidden><div class="title-row"><div><h1>マイページ</h1><p class="muted">自分だけの課題・勉強計画</p></div><button type="button" id="jump-planner">勉強計画を作る</button></div>
 <div class="card"><div id="personal-message" role="status" hidden></div><div class="card-head"><h2>課題の進捗</h2><span id="progress-count" class="muted"></span></div><div id="task-list"></div></div>
-<div class="card"><div class="card-head"><h2>勉強計画</h2><label style="min-width:120px">表示順<select id="plan-order"><option value="date">日付ごと</option><option value="task">課題・内容ごと</option></select></label></div><div id="catchup"></div><div id="plan-list"></div></div>
+<div class="card"><div class="card-head"><h2>勉強計画</h2><label style="min-width:120px">表示順<select id="plan-order"><option value="date">日付ごと</option><option value="task">課題・内容ごと</option></select></label></div><div id="catchup"></div><div class="plan-fold-tools" id="saved-fold-tools"></div><div id="plan-list"></div></div>
 <div class="card" id="weekly-planner">
  <div class="card-head"><h2>勉強計画を作る</h2><span class="pill task" id="study-item-count">未登録</span></div>
  <p class="planner-note">課題と暗記をまとめて登録し、各日の勉強可能時間に合わせて計画を作ります。</p>
@@ -321,7 +322,7 @@ dialog input,dialog label,dialog .live-card,.week-picker label{min-width:0;max-w
   <h3 class="section-heading">作成結果・編集</h3>
   <div id="result-summary" class="result-box"></div>
   <div id="draft-top-actions" class="draft-top-actions" hidden><button type="button" id="save-plan-top">計画を保存</button><button type="button" id="expand-all" class="secondary">すべて編集</button></div>
-  <div id="draft-days"></div>
+  <div class="plan-fold-tools" id="draft-fold-tools"><label>表示順<select id="draft-order"><option value="date">日付ごと</option><option value="task">課題・内容ごと</option></select></label></div><div id="draft-days"></div>
   <div id="draft-controls" class="result-controls" hidden>
    <div class="input-box"><h4>計画に項目を追加（任意）</h4><div class="fields">
     <label>名称<input id="edit-add-title" maxlength="200" placeholder="例：国語の復習"></label>
@@ -1163,41 +1164,47 @@ function renderSummary(){
    if(state.result?.memoryPhases.length){
      addListMessage(target,'暗記の日程（1日おき・自動作成時）',state.result.memoryPhases.map(r=>r.title+'：'+(r.phase===0?'初日から':'2日目から')+'、'+r.kept+'回を配置'+(r.removed?'（'+r.removed+'回省略）':'')),'notice');
    }
-   const remaining=daily.filter(r=>r.remaining>0);
-   if(remaining.length)addListMessage(target,'まだ勉強可能時間に余裕があります。',remaining.map(r=>'まだ '+fullDate(r.date)+' に '+r.remaining+'分時間が余っています。'),'info');
-   else if(!check.over.length)addListMessage(target,'期間内の入力時間を使い切っています。',[],'notice');
    if(check.over.length)addListMessage(target,'時間が超過しています。保存前に編集してください。',check.over.map(r=>fullDate(r.date)+'：'+r.over+'分超過'),'banner');
-   const grid=elem('div','','daily-total-grid');
-   for(const d of daily){
-     const box=elem('div','','daily-total'+(d.over?' over':''));
-     box.append(elem('strong',fullDate(d.date)),elem('span','確保 '+d.capacity+'分'),elem('span','計画 '+(d.planned+d.existing)+'分'),elem('span',d.over?'超過 '+d.over+'分':'残り '+d.remaining+'分',d.over?'':'remaining'));grid.append(box);
-   }
-   target.append(grid);
    if(getCurrentPlans().length)target.append(elem('p','保存すると、開始日 '+fullDate(state.start)+' の保存済み計画を更新します。別の開始日の計画は変更しません。','muted'));
    $('save-plan').disabled=$('save-plan-top').disabled=state.dirty||state.pending||conflict||check.over.length>0;
  }catch(e){
    addListMessage(target,e.message,[],'banner');$('save-plan').disabled=$('save-plan-top').disabled=true;
  }
 }
+function localToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function planGroups(rows,mode){
+ const groups=new Map();
+ const sorted=[...rows].sort((a,b)=>a.date.localeCompare(b.date)||(a.startTime||'').localeCompare(b.startTime||'')||a.title.localeCompare(b.title,'ja'));
+ for(const r of sorted){const key=mode==='task'?JSON.stringify([r.title,r.kind,r.taskId||r.seriesId||'']):r.date;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+ return [...groups].sort((a,b)=>mode==='task'?a[1][0].title.localeCompare(b[1][0].title,'ja'):a[0].localeCompare(b[0]));
+}
+function planFold(key,rows,mode,open){
+ const d=elem('details','','plan-fold');d.dataset.foldKey=key;d.open=open;
+ const summary=elem('summary',mode==='task'?rows[0].title:fullDate(key));
+ summary.append(elem('small','合計 '+rows.reduce((n,r)=>n+r.minutes,0)+'分 · '+rows.length+'件'+(mode==='task'?' · '+(rows[0].kind==='memorization'?'暗記':'課題'):'')));
+ const body=elem('div','','plan-fold-body');d.append(summary,body);return [d,body];
+}
+function foldSnapshot(target,mode){return target.dataset.foldMode===mode&&target.querySelector('.plan-fold')?new Set([...target.querySelectorAll('.plan-fold[open]')].map(d=>d.dataset.foldKey)):null;}
+function foldTools(tools,target){
+ tools.querySelectorAll('button').forEach(b=>b.remove());
+ for(const [label,open] of [['すべて開く',true],['すべて閉じる',false]]){const b=elem('button',label,'secondary');b.type='button';b.onclick=()=>target.querySelectorAll('.plan-fold').forEach(d=>d.open=open);tools.append(b);}
+}
+function planChildText(r,mode){return (mode==='task'?fullDate(r.date):r.title)+' · '+(r.startTime?r.startTime+'開始 · ':'')+r.minutes+'分';}
 function renderDraftRows(){
- const target=$('draft-days');target.replaceChildren();
- if(state.draft===null){$('draft-controls').hidden=true;$('draft-top-actions').hidden=true;return;}
+ const target=$('draft-days'),mode=$('draft-order').value,opened=foldSnapshot(target,mode);target.replaceChildren();target.dataset.foldMode=mode;foldTools($('draft-fold-tools'),target);
+ $('draft-fold-tools').hidden=state.draft===null;if(state.draft===null){$('draft-controls').hidden=true;$('draft-top-actions').hidden=true;return;}
  $('draft-controls').hidden=false;$('draft-top-actions').hidden=false;
  $('expand-all').textContent=state.expanded.size?'編集欄を閉じる':'すべて編集';
- for(const date of weeklyDates(state.start,state.span)){
-   const day=elem('div','','draft-day'),head=elem('div','','draft-day-head');
-   const rows=state.draft.filter(r=>r.date===date);
-   head.append(elem('strong',fullDate(date)),elem('span',rows.length+'件'));day.append(head);
-   if(!rows.length)day.append(elem('p','計画なし','draft-empty'));
+ for(const [key,rows] of planGroups(state.draft,mode)){
+   const [fold,day]=planFold(key,rows,mode,rows.some(r=>state.expanded.has(r.id))||(opened?opened.has(key):mode==='date'&&key===localToday()));
    for(const row of rows){
      const kindClass=row.kind==='memorization'?'memory':'assignment';
      if(!state.expanded.has(row.id)){
-       const compact=elem('div','','draft-compact '+kindClass);compact.dataset.rowId=row.id;
-       const desc=elem('div');
-       desc.append(elem('div',(row.kind==='memorization'?'暗記':'課題')+(row.done?' · 完了済み':'')+(row.startTime?' · '+row.startTime+'開始':''),'kind-label'),elem('strong',row.title));
+       const compact=elem('div','','plan-child'+(row.done?' is-done':''));compact.dataset.rowId=row.id;
+       const desc=elem('span',planChildText(row,mode));
        const actions=elem('div','','draft-compact-actions'),edit=elem('button','編集','secondary');
        edit.setAttribute('aria-label',row.title+'を編集');edit.onclick=()=>{state.expanded.add(row.id);renderDraftRows();const field=document.querySelector('[data-row-id="'+row.id+'"] input[type=text]');field?.focus({preventScroll:true});};
-       actions.append(elem('span',row.minutes+'分'),edit);compact.append(desc,actions);day.append(compact);continue;
+       actions.append(edit);compact.append(desc,actions);day.append(compact);continue;
      }
      const line=elem('div','','draft-edit-row '+kindClass);line.dataset.rowId=row.id;
      const first=elem('div','','draft-title-wrap');first.append(elem('span',row.kind==='memorization'?'暗記':'課題','kind-label'));
@@ -1221,9 +1228,11 @@ function renderDraftRows(){
      startInput.type='time';startInput.value=row.startTime||'';startInput.setAttribute('aria-label',row.title+' 開始時刻');startInput.onchange=()=>{if(startInput.value)row.startTime=startInput.value;else delete row.startTime;clearStatus('edit-status');renderSummary();};startLabel.append(startInput);
      line.append(first,dateLabel,timeLabel,actions,startLabel);day.append(line);
    }
-   target.append(day);
+   target.append(fold);
  }
+ if(!state.draft.length)target.append(elem('p','計画なし','muted'));
 }
+$('draft-order').onchange=renderDraftRows;
 function renderResult(){renderDraftRows();renderSummary();}
 function addDraftRow(){
  try{
@@ -1282,17 +1291,20 @@ function renderMine(){
    for(const [v,label] of options){const o=elem('option',label);o.value=v;select.append(o);}
    select.value=progress.get(t.id)||'not-started';select.onchange=async()=>{select.disabled=true;try{ensureWrite();await store.setProgress(paths.progress,t.id,select.value);showStatus('personal-message','進捗を保存しました。','info');}catch(e){showStatus('personal-message',friendlyError(e));select.value=progress.get(t.id)||'not-started';}finally{select.disabled=false;}};item.append(text,select);list.append(item);
  }
- const pl=$('plan-list');pl.replaceChildren();renderCatchup();
- const sorted=[...plans].sort((a,b)=>$('plan-order').value==='task'?a.title.localeCompare(b.title,'ja')||a.date.localeCompare(b.date):a.date.localeCompare(b.date)||a.title.localeCompare(b.title,'ja'));
- if(!sorted.length)pl.append(elem('div','まだ計画がありません。下の「勉強計画を作る」から作成できます。','empty'));
- for(const p of sorted){
-   const r=elem('div','','row'),txt=elem('div');txt.append(elem('h3',p.title),elem('p',fullDate(p.date)+' · '+(p.startTime?p.startTime+'開始 · ':'')+p.minutes+'分 · '+(p.kind==='memorization'?'暗記':'課題'),'muted'));
+ const pl=$('plan-list'),mode=$('plan-order').value,opened=foldSnapshot(pl,mode);pl.replaceChildren();pl.dataset.foldMode=mode;renderCatchup();foldTools($('saved-fold-tools'),pl);
+ if(!plans.length)pl.append(elem('div','まだ計画がありません。下の「勉強計画を作る」から作成できます。','empty'));
+ for(const [key,rows] of planGroups(plans,mode)){
+   const [fold,body]=planFold(key,rows,mode,opened?opened.has(key):mode==='date'&&key===localToday());
+   for(const p of rows){
+   const r=elem('div','','plan-child'+(p.done?' is-done':'')),txt=elem('span',planChildText(p,mode));
    const bs=elem('div','','saved-actions'),done=elem('button',p.done?'完了済み':'完了にする',p.done?'secondary':'');
    done.setAttribute('aria-pressed',String(p.done));
    done.onclick=async()=>{done.disabled=true;try{await togglePlanDone(p);showStatus('personal-message','完了状態を保存しました。','info');}catch(e){showStatus('personal-message',friendlyError(e));}finally{done.disabled=false;}};
    const edit=elem('button','編集','secondary');
    edit.onclick=()=>{try{openSaved(p.group,p.id);}catch(e){showStatus('planner-status',e.message);}};
-   bs.append(done,edit);r.append(txt,bs);pl.append(r);
+   bs.append(done,edit);r.append(txt,bs);body.append(r);
+   }
+   pl.append(fold);
  }
 }
 $('plan-order').onchange=renderMine;
@@ -1448,7 +1460,7 @@ $('enrol-form').onsubmit=async e=>{
 function renderPlatformSettings(){
  const p=platform;if(!p||!member)return;
  setupAdmin();const label=p.grade+String(p.classes[viewClassId]||'');
- $('class-logo').textContent=label;$('class-title').textContent='WaseCal131';$('class-subtitle').textContent=p.grade+'年 '+p.classes[viewClassId]+'組 / Ver.2.2';document.title='WaseCal131 – '+label;
+ $('class-logo').textContent=label;$('class-title').textContent='WaseCal131';$('class-subtitle').textContent=p.grade+'年 '+p.classes[viewClassId]+'組 / Ver.2.2.1';document.title='WaseCal131 – '+label;
  $('account-summary').textContent=p.year+'年度 ／ '+p.grade+'年 '+p.classes[member.classId]+'組';
  $('year-admin').hidden=member.role!=='admin';
  if(member.role==='admin'){
