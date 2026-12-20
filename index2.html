@@ -1,0 +1,2751 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f7f6">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>WaseCal131</title>
+<meta name="apple-mobile-web-app-title" content="WaseCal131">
+<style>
+/* WaseCal131: 従来の配色・パネル・ボタン・タグ色を維持する。 */
+:root{--primary-color:#4a90e2;--bg-color:#f4f7f6;--text-color:#333;--line:#ddd;--blue:var(--primary-color);--ink:#333}
+*{box-sizing:border-box}
+body{font-family:'Helvetica Neue',Arial,sans-serif;background:var(--bg-color);color:var(--text-color);margin:0;padding:10px;line-height:1.5}
+button,input,select,textarea{font:inherit}
+button{background:var(--primary-color);color:white;border:none;padding:8px 12px;border-radius:4px;cursor:pointer;min-height:40px}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+button.secondary{background:#6c757d}button.danger{background:#dc3545}button.primary{background:#4a90e2}
+button[aria-pressed=true]{background:#e3f2fd;color:#0d47a1;outline:2px solid #1e88e5;outline-offset:-2px}
+input,select,textarea{width:100%;min-width:0;padding:8px;border:1px solid #bbb;border-radius:4px;min-height:40px;background:#fff;color:#333;box-sizing:border-box;font-size:16px}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--primary-color);flex:none}
+label{font-weight:bold;display:block;font-size:.9rem}label>input,label>select{margin-top:5px}
+h1,h2{margin:0;text-align:center}h1{font-size:1.5rem}h2{font-size:1.18rem}h3{font-size:1rem;margin:0}h4{font-size:.95rem;margin:0 0 8px}p{margin:0;color:#555}.muted{font-size:.82rem;color:#666}.shell{max-width:1000px;margin:0 auto;padding:8px 0 90px}
+.top{position:sticky;top:0;background:var(--bg-color);z-index:10}.topinner{max-width:1000px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:6px 0 10px;gap:8px}.logo{display:flex;align-items:center;gap:7px}.logo-icon{display:grid;place-items:center;color:#fff;background:var(--primary-color);border-radius:4px;width:34px;height:34px;font-weight:bold}.logo strong{display:block;font-size:1.15rem;line-height:1.2}.logo small{display:block;font-size:.7rem;color:#666}.preview{background:#fff3cd;color:#856404;padding:5px 8px;border-radius:4px;font-size:.72rem;white-space:nowrap}
+.tabs{max-width:1000px;margin:auto;position:sticky;top:56px;z-index:9;background:#fff;display:flex;gap:5px;padding:5px;border-radius:8px;box-shadow:0 2px 5px #00000018}.tabs button{flex:1;min-width:0;background:#eef2f5;color:#333;display:grid;place-items:center;gap:2px;font-size:.85rem}.tabs button.active{background:var(--primary-color);color:#fff}.nav-icon{font-size:1.1rem;line-height:1}
+.title-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0 2px}.title-row h1{text-align:left}
+.stack{display:grid;gap:15px}
+.card{background:white;padding:15px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.1);min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.card-head h2{text-align:left}
+.hero{display:flex;align-items:center;justify-content:space-between;background:#fdf6e3;border:1px dashed #d3d3d3}.hero h2{text-align:left;font-size:1.05rem;margin-bottom:4px}.hero .number{font-weight:bold;font-size:2rem;color:#0d47a1;text-align:right;line-height:1}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{background:#eef2f5;border-radius:4px;padding:10px;min-width:0;text-align:center}.metric b{font-size:1.6rem;color:#0d47a1;display:block}.metric span{font-size:.78rem}
+.columns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:15px;align-items:start}
+.monthnav{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:10px}.monthnav h2{font-size:1.1rem}
+.weekdays,.weekgrid,.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.weekdays{font-size:.85rem;text-align:center;font-weight:bold}.weekday{background:#eef2f5;padding:5px 0}.weekday:first-child{color:#b71c1c}.weekday:last-child{color:#0d47a1}
+.weekgrid{margin-top:5px}.day{border:1px solid #ddd;background:white;color:#333;min-height:80px;padding:5px 3px;border-radius:2px;display:flex;align-items:center;flex-direction:column;gap:4px;min-width:0;overflow:hidden}.day.outside{background:#f9f9f9;opacity:.6}.day.today .day-num{background:var(--primary-color);color:#fff;border-radius:50%}.day.selected{outline:2px solid var(--primary-color);outline-offset:-2px;background:#f0f7ff}.day-num{font-weight:bold;display:grid;place-items:center;width:24px;height:24px;font-size:.82rem}.mini-event{font-size:.72rem;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-radius:3px;padding:3px}.dots{display:none;gap:3px;flex-wrap:wrap;justify-content:center}.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.task,.tag-default{background:#e3f2fd;color:#0d47a1;border-left:3px solid #1e88e5}.test,.tag-danger{background:#ffebee;color:#b71c1c;border-left:3px solid #e53935}.success,.tag-success{background:#e8f5e9;color:#1b5e20;border-left:3px solid #4caf50}.warning,.tag-warning{background:#fff3e0;color:#e65100;border-left:3px solid #fb8c00}.purple,.tag-purple{background:#f3e5f5;color:#4a148c;border-left:3px solid #8e24aa}
+.bars{margin-top:3px;grid-auto-rows:22px}.vacation-bar{background:#e1f5fe;color:#0288d1;border:1px solid #81d4fa;border-radius:3px;padding:1px 3px;font-size:.75rem;font-weight:bold;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:.75rem;color:#555}.legend span{display:flex;align-items:center;gap:3px}
+.daylist{display:grid;gap:4px}.agday{display:grid;grid-template-columns:45px minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid #ddd}.agday:last-child{border-bottom:0}.agdate{text-align:center;font-size:.75rem}.agdate strong{display:block;font-size:1.2rem}.agday.today .agdate strong{color:#0d47a1}.agenda-event{padding:5px;border-radius:3px;font-size:.8rem;margin:3px 0;overflow-wrap:anywhere}.schedule{background:#fdf6e3;border:1px dashed #d3d3d3;padding:4px;font-size:.73rem;line-height:1.4;margin-top:4px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #ddd;padding:10px 0}.row:last-child{border-bottom:0}.row>div:first-child{min-width:0}.row h3{overflow-wrap:anywhere}.row select{max-width:155px}.pill{padding:3px 7px;border-radius:3px;font-size:.75rem;font-weight:bold;display:inline-block}.spacer{height:12px}.board-item{border:1px solid #ddd;border-left:5px solid #007bff;background:#fafafa;padding:12px;border-radius:4px;margin:10px 0}.board-item h3{margin:5px 0}.banner{background:#fff3cd;color:#856404;padding:10px;border-radius:4px;font-size:.85rem;overflow-wrap:anywhere}.info{background:#d4edda;color:#155724;padding:10px;border-radius:4px;font-size:.85rem;overflow-wrap:anywhere}.notice{background:#e3f2fd;color:#0d47a1;padding:10px;border-radius:4px;font-size:.85rem}.notification-example{border:1px solid #ddd;background:#fafafa;padding:12px;border-radius:4px}.empty{text-align:center;color:#666;font-size:.85rem;padding:12px}
+[hidden]{display:none!important}.loading{position:fixed;inset:0;background:var(--bg-color);z-index:100;display:grid;place-items:center;text-align:center}.loading .logo-icon{margin:0 auto 10px;width:44px;height:44px}.loading progress{accent-color:var(--primary-color)}
+/* 勉強計画の追加CSS：従来のフォーム・カード・タグの表現に合わせる。 */
+#weekly-planner{scroll-margin-top:125px}.draft-compact{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #ddd;background:#fafafa;padding:9px 10px}.draft-compact>div:first-child{min-width:0;overflow-wrap:anywhere}.draft-compact .kind-label{font-size:.75rem;color:#666}.draft-compact.assignment{border-left:3px solid #1e88e5}.draft-compact.memory{border-left:3px solid #8e24aa}.draft-compact strong{font-size:.9rem}.draft-compact-actions{display:flex;align-items:center;gap:6px;flex:none}.draft-compact-actions span{font-size:.85rem;font-weight:bold;white-space:nowrap}.draft-compact-actions button{min-height:34px;font-size:.78rem;padding:6px 9px}.draft-top-actions{margin:8px 0 12px;display:flex;flex-wrap:wrap;gap:8px}.draft-edit-row .draft-button-group{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.draft-edit-row{scroll-margin-top:130px}
+.week-picker{display:grid;grid-template-columns:minmax(0,180px) 1fr;gap:10px;align-items:center;border:1px solid #ddd;background:#fafafa;padding:12px;border-radius:4px;margin:10px 0}
+.week-picker strong{display:block;color:#0d47a1;font-size:1rem;overflow-wrap:anywhere}
+.step-tabs,.kind-tabs{display:flex;gap:5px;margin:12px 0}.step-tabs button,.kind-tabs button{flex:1;min-width:0;background:#eef2f5;color:#333;min-height:43px;padding:7px 4px;font-size:.88rem;white-space:normal}.step-tabs button.active,.kind-tabs button.active{background:var(--primary-color);color:white}.step-pane{margin-top:12px}
+.section-heading{font-size:1rem;font-weight:bold;margin:14px 0 8px;padding-bottom:5px;border-bottom:1px solid #ddd}.planner-note{font-size:.82rem;color:#666;margin:5px 0 10px;line-height:1.5}
+.choice-row{border:1px solid #ddd;border-left:3px solid #1e88e5;background:#fafafa;padding:10px;border-radius:4px;display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:10px;align-items:center;margin-bottom:6px}.choice-row label.choice-label{display:flex;align-items:center;gap:8px;min-width:0;font-weight:normal}.choice-row label.choice-label span{min-width:0;overflow-wrap:anywhere}.choice-row small{display:block;color:#666;font-size:.76rem}.choice-row label.minutes-label{font-size:.72rem;font-weight:normal}
+.input-box{border:1px solid #ddd;padding:12px;border-radius:4px;background:#fafafa;margin:12px 0}.input-box h4{margin-bottom:10px}
+.manual-entry{border:1px solid #ddd;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:6px 0;padding:9px;background:#fafafa;border-radius:4px}.manual-entry .entry-label{overflow-wrap:anywhere}.manual-entry button{font-size:.8rem;min-height:34px}
+.action-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.action-row button{min-height:42px}.capacity-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}.capacity-day{border:1px solid #ddd;border-radius:4px;background:#fafafa;padding:8px;min-width:0}.capacity-day label{font-size:.82rem}.capacity-day small{font-size:.75rem;color:#666}.capacity-day input{text-align:center}.quick-fill{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}.quick-fill label{max-width:145px}.quick-fill button{background:#6c757d}
+.saved-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.saved-actions button{font-size:.82rem;min-height:36px}
+.daily-total-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:10px 0}.daily-total{background:#eef2f5;border:1px solid #ddd;border-radius:4px;padding:8px;min-width:0;font-size:.75rem}.daily-total strong{display:block;font-size:.83rem}.daily-total span{display:block;overflow-wrap:anywhere}.daily-total.over{background:#ffebee;color:#b71c1c}.daily-total .remaining{color:#1b5e20;font-weight:bold}
+.result-box{margin:12px 0}.result-box ul{padding-left:1.25em;margin:5px 0}.result-box p{color:inherit}.result-box .banner,.result-box .info,.result-box .notice{margin-bottom:8px}
+.draft-day{border:1px solid #ddd;border-radius:4px;margin:12px 0;overflow:hidden}.draft-day-head{padding:8px 10px;background:#eef2f5;display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:.9rem}.draft-day-head strong{font-size:.95rem}.draft-edit-row{padding:10px;border-top:1px solid #ddd;display:grid;grid-template-columns:minmax(0,1fr) 145px 95px auto;gap:7px;align-items:end;background:#fafafa}.draft-edit-row label{font-size:.75rem}.draft-edit-row .draft-title-wrap{min-width:0}.draft-edit-row .kind-label{font-size:.75rem;color:#555;display:block;margin-bottom:4px}.draft-edit-row button{min-height:40px;font-size:.8rem}.draft-edit-row input{font-size:16px;min-width:0}.draft-edit-row.memory{border-left:3px solid #8e24aa}.draft-edit-row.assignment{border-left:3px solid #1e88e5}.draft-edit-row .due-label{font-size:.73rem;color:#666;display:block;margin-top:3px}.result-controls{margin-top:14px}.draft-empty{padding:10px;color:#666;font-size:.82rem}
+@media(max-width:760px){
+ #weekly-planner{scroll-margin-top:62px}.draft-edit-row{scroll-margin-top:65px}.draft-compact{padding:8px}.draft-compact-actions{gap:4px}.draft-compact-actions button{padding:6px 7px}.draft-compact-actions span{font-size:.8rem}
+ body{padding:10px}.shell{padding-bottom:100px}.topinner{padding:5px 0 8px}.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;max-width:none;padding:5px 4px calc(5px + env(safe-area-inset-bottom));border-radius:0;box-shadow:0 -2px 5px #0000001a;gap:3px}.tabs button{font-size:.64rem;min-height:50px;padding:5px 2px}.nav-icon{font-size:1.2rem}.columns{grid-template-columns:1fr}.card{padding:12px}.day{min-height:49px;padding:4px 1px}.mini-event{display:none}.dots{display:flex}.weekdays,.weekgrid,.bars{gap:3px}.weekday{padding:4px 0}.metric{padding:8px 4px}.metric b{font-size:1.25rem}.metric span{font-size:.7rem}.fields{grid-template-columns:1fr}.row select{max-width:140px;font-size:14px}.row h3{font-size:.9rem}.week-picker{grid-template-columns:1fr;gap:7px}.step-tabs button{font-size:.76rem}.capacity-grid,.daily-total-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.capacity-day{display:flex;align-items:center;gap:6px;justify-content:space-between}.capacity-day input{max-width:80px}.draft-edit-row{grid-template-columns:minmax(0,1fr) minmax(0,.65fr) auto;gap:6px}.draft-edit-row .draft-title-wrap{grid-column:1/-1}.draft-edit-row button{padding:8px}.choice-row{grid-template-columns:minmax(0,1fr) 83px;gap:6px}.logo strong{font-size:1rem}.preview{font-size:.67rem}.saved-actions{max-width:115px}.saved-actions button{font-size:.72rem;padding:5px 8px}
+}
+@media(max-width:350px){body{padding:7px}.card{padding:10px}.tabs button{font-size:.58rem}.daily-total-grid,.capacity-grid{gap:4px}.capacity-day{padding:5px}.capacity-day input{max-width:68px}.step-tabs button{font-size:.69rem}.draft-edit-row{grid-template-columns:1fr 1fr}.draft-edit-row button{grid-column:1/-1;width:max-content}.choice-row{grid-template-columns:minmax(0,1fr) 75px}}
+
+/* 従来のカレンダーの表示形式を再現。月間だけ横スクロール可能にして、
+   スマートフォンで全画面・マイページが横に拡大される問題を防ぐ。 */
+.calendar-preserved{min-width:0;scroll-margin-top:125px}
+.calendar-preserved .calendar-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.calendar-preserved .calendar-header h2{font-size:1.2em;margin:0}
+.calendar-preserved .calendar-scroll-wrapper{width:100%;overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
+.calendar-preserved .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;background:#fff;padding:5px;border-radius:8px;min-width:950px}
+.calendar-preserved .day-header{font-weight:bold;text-align:center;padding:5px;background:#eef2f5}
+.calendar-preserved .timetable-header{font-size:.75em;background:#fdf6e3;padding:4px;min-height:110px;border:1px dashed #d3d3d3;line-height:1.3;overflow-wrap:anywhere}
+.calendar-preserved .month-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;grid-column:1/-1;align-items:stretch}
+.calendar-preserved .day-cell{border:1px solid #ddd;min-height:102px;padding:5px;background:#fff;min-width:0;overflow-wrap:anywhere}
+.calendar-preserved .day-cell.empty-cell{background:#f9f9f9}
+.calendar-preserved .day-cell.selected{border:2px solid var(--primary-color);padding:4px;background:#f7fbff}
+.calendar-preserved .day-number{font-weight:bold;margin:0 0 5px;border:0;border-radius:3px;background:transparent;color:#333;padding:0 3px;min-height:0;min-width:24px;text-align:left;line-height:1.35;font-size:1rem}
+.calendar-preserved .day-number.today{background:#e3f2fd;color:#0d47a1}
+.calendar-preserved .day-number:hover{background:#e3f2fd;color:#0d47a1}
+.calendar-preserved .vacation-lanes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;grid-column:1/-1;margin:0;grid-auto-rows:minmax(24px,auto)}
+.calendar-preserved .vacation-banner{font-size:.75em;background:#e1f5fe;color:#0288d1;border:1px solid #81d4fa;padding:2px 4px;border-radius:3px;text-align:center;font-weight:bold;overflow-wrap:anywhere}
+.calendar-preserved .month-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0}
+.calendar-preserved .scroll-hint{display:none}
+.full-event{font-size:.78rem;padding:4px;margin-bottom:4px;border-radius:3px;word-break:break-word;overflow-wrap:anywhere;white-space:normal}
+.full-event .event-header-row{display:flex;justify-content:space-between;align-items:flex-start;gap:3px;flex-wrap:wrap}
+.full-event .event-time{font-weight:bold;flex:1 1 auto;min-width:0}
+.full-event .event-actions{display:flex;align-items:center;gap:3px;flex-shrink:0}
+.full-event .event-desc{margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
+.full-event .btn-small{padding:2px 6px;font-size:.75em;min-height:0;line-height:1.4;border-radius:4px;flex-shrink:0}
+.full-event .btn-edit{background:#ffc107;color:#000}
+.full-event .btn-danger{background:#dc3545;color:#fff}
+.full-event button:disabled{opacity:.78;cursor:not-allowed}
+.exam-info{font-size:.75em;background:#fff3cd;border:1px solid #ffc107;padding:4px;margin-bottom:4px;border-radius:3px;overflow-wrap:anywhere}
+.week-preserved{scroll-margin-top:125px}
+.week-preserved .week-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.week-preserved .week-nav strong{font-size:.95rem}
+.week-preserved .week-nav-actions{display:flex;gap:5px;flex-wrap:wrap}
+.week-preserved .week-nav-actions button{min-height:38px}
+.week-preserved .agday{grid-template-columns:65px minmax(0,1fr);gap:10px}
+.week-preserved .agday .full-event{font-size:.9rem;padding:7px}
+.week-preserved .schedule{font-size:.8rem;line-height:1.5;margin:4px 0}
+.week-preserved .exam-info{font-size:.82rem}
+.week-preserved .week-schedule-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.week-preserved .week-link{display:flex;justify-content:flex-end;gap:5px;margin-top:10px}
+@media(max-width:970px){.calendar-preserved .scroll-hint{display:block;margin-bottom:8px;color:#666;font-size:.8rem}}
+@media(max-width:760px){
+ .calendar-preserved,.week-preserved{scroll-margin-top:62px}
+ .calendar-preserved .calendar-header h2{font-size:1.07rem}
+ .calendar-preserved .calendar-header button{font-size:.85rem;white-space:nowrap}
+ .calendar-preserved .month-controls button{font-size:.8rem}
+ .week-preserved .week-nav{align-items:flex-start}
+ .week-preserved .agday{grid-template-columns:46px minmax(0,1fr)}
+ .week-preserved .week-schedule-grid{grid-template-columns:1fr}
+ .week-preserved .week-nav-actions button{font-size:.82rem;padding:6px 9px}
+}
+
+/* 本開発: 認証、入力フォーム、ダイアログ、管理画面 */
+#login-screen{max-width:440px;margin:8vh auto;padding:20px;text-align:center}
+#login-screen h1{margin-bottom:12px}#login-screen form{text-align:left;display:grid;gap:12px}
+#login-screen .action-row{justify-content:center}#login-message{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px}
+#login-extra{margin-top:12px}#login-uid{font-size:.8rem;overflow-wrap:anywhere;background:#f3f4f6;padding:6px}
+#app-status{margin:0 0 12px;position:relative}#app-status:empty{display:none}
+#connection-indicator{font-size:.72rem;background:#fff3cd;color:#856404;white-space:nowrap;padding:4px 7px;border-radius:4px}
+#connection-indicator.online{background:#d4edda;color:#155724}
+#account-summary{white-space:normal;overflow-wrap:anywhere}
+.live-form{display:grid;gap:10px;margin:12px 0}.live-form label{min-width:0}.live-form textarea{min-height:80px;resize:vertical}
+.live-form .action-row{margin-top:0}.live-card{border:1px solid #ddd;background:#fafafa;border-radius:4px;padding:12px;margin:10px 0;overflow-wrap:anywhere}.live-card strong{overflow-wrap:anywhere}.live-card p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}.live-card .card-head{margin:0 0 5px}.live-card .action-row{margin-top:8px}.live-card .action-row button{font-size:.82rem;min-height:35px;padding:7px 10px}
+.record-meta{font-size:.76rem;color:#666}.btn-edit{background:#ffc107;color:#000}.btn-danger{background:#dc3545;color:#fff}
+details.admin-details{margin:12px 0;border:1px solid #ddd;border-radius:4px;padding:12px}details.admin-details summary{cursor:pointer;font-weight:bold}
+.tt-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.tt-day{background:#fdf6e3;border:1px dashed #d3d3d3;padding:8px}.tt-day input{margin:3px 0}
+.exam-input-row{background:#fdf8e4;border:1px solid #ffeba8;padding:8px;border-radius:4px;margin:5px 0}.exam-period-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px}
+.dialog-panel{width:min(92vw,560px);max-height:88dvh;overflow-y:auto;padding:17px;border:1px solid #ddd;border-radius:8px;box-shadow:0 4px 20px #0004;color:#333;background:#fff}.dialog-panel::backdrop{background:#0006}.dialog-panel h2{text-align:left;margin-bottom:8px}.dialog-panel .card-head{align-items:center}
+.dialog-panel .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.dialog-panel .full-width{grid-column:1/-1}
+#history-dialog .live-card{font-size:.85rem}
+#scope-list .attachment{display:block;max-width:100%;height:auto;border-radius:4px;border:1px solid #ddd;margin-top:8px}
+#weekly-planner #planner-status{white-space:pre-wrap}
+.calendar-preserved .day-number.today{color:#0d47a1}.week-preserved .vacation-only{background:#e1f5fe;color:#0288d1;border:1px solid #81d4fa;font-weight:bold}
+.pill-legacy{background:#fff3cd;color:#856404}
+@media(max-width:760px){.dialog-panel{max-height:85dvh}.dialog-panel .fields{grid-template-columns:1fr}.exam-period-grid{grid-template-columns:1fr}.live-card .card-head h3{font-size:.95rem}}
+
+.study-start-label{grid-column:1/-1;max-width:220px}.study-start-label input{margin-top:4px}
+/* 全体表示: 通常時と同じ表を縦横同率で縮小する。セル構成や文字の折返しは変えない。 */
+.calendar-preserved .month-scale-frame{width:100%;min-width:0}
+.calendar-preserved.fit-mode .calendar-scroll-wrapper{overflow:hidden}
+.calendar-preserved.fit-mode .month-scale-frame{position:relative;overflow:hidden;overflow:clip}
+.calendar-preserved.fit-mode .calendar-grid{position:absolute;top:0;left:0;width:max(950px,100%);min-width:950px;transform-origin:top left;transform:scale(var(--month-scale,1))}
+.calendar-preserved.fit-mode .scroll-hint{display:none}
+.calendar-preserved .fit-hint{display:none}
+.calendar-preserved.fit-mode .fit-hint{display:block;margin-bottom:8px;color:#555;font-size:.8rem}
+/* 入力欄: native date/time control の Safari intrinsic minimum と grid の自動最小幅を抑える。 */
+.live-form,.fields,.fields>*,.week-picker,.week-picker>*,.draft-edit-row,.draft-edit-row>*,.input-box,.capacity-day,.exam-period-grid,.exam-period-grid>*,.dialog-panel{min-width:0;max-width:100%}
+.live-form,.fields,.week-picker,.draft-edit-row,.exam-period-grid{min-inline-size:0}
+label{min-width:0;max-width:100%;overflow-wrap:anywhere}
+input,select,textarea{max-width:100%;min-inline-size:0;max-inline-size:100%}
+input:is([type="date"],[type="time"],[type="datetime-local"],[type="month"],[type="week"]){
+ display:block;width:100%;max-width:100%;min-width:0;inline-size:100%;min-inline-size:0;max-inline-size:100%;
+ -webkit-appearance:none;appearance:none;box-sizing:border-box;min-height:40px;line-height:normal;text-align:left;font-size:16px;
+}
+input:is([type="date"],[type="time"],[type="datetime-local"],[type="month"],[type="week"])::-webkit-date-and-time-value{min-width:0;max-width:100%;text-align:left;margin:0;padding:0}
+input:is([type="date"],[type="time"],[type="datetime-local"],[type="month"],[type="week"])::-webkit-datetime-edit{min-width:0;max-width:100%;padding:0;margin:0}
+.study-start-label{width:100%;max-width:220px}
+.logo{min-width:0}.logo-icon{flex:0 0 34px}.logo>div{min-width:0}.logo strong,.logo small{overflow-wrap:anywhere}
+@media(max-width:760px){
+ .fields,.week-picker,.dialog-panel .fields{grid-template-columns:minmax(0,1fr)}
+ .draft-edit-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .draft-edit-row .draft-title-wrap,.draft-edit-row .study-start-label,.draft-edit-row .draft-button-group{grid-column:1/-1}
+ .draft-edit-row .study-start-label{max-width:100%}
+ .draft-edit-row .draft-button-group{justify-content:flex-start}
+ .dialog-panel{width:min(92vw,560px);max-width:calc(100vw - 16px);padding:14px}
+}
+@media(max-width:420px){
+ .draft-edit-row{grid-template-columns:minmax(0,1fr)}
+ .draft-edit-row>*{grid-column:1/-1}
+}
+#enrol-form{margin-top:12px} .check-row{display:flex!important;align-items:center;gap:8px;margin:8px 0}
+.check-row input{width:auto;min-height:0;flex-shrink:0;accent-color:#4a90e2}
+#year-admin .live-form{margin-top:10px}
+/* v2.2 — 月間カレンダーの固定比率と従来の色分けを保持 */
+.week-picker{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+#today-list:not(:empty){margin-top:12px}
+#today-list .row>div,#admin-classes .row>div,.live-card,.card-head>strong,fieldset,#catchup strong{min-width:0;overflow-wrap:anywhere}
+#today-list select{width:auto;max-width:100%;min-width:135px}
+#today-list:not(:empty){max-height:340px;overflow:auto}
+#calendar-task-choices .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));margin-top:8px}
+#review-list,#move-list{max-height:39dvh;overflow:auto}
+#ical-kinds{border:1px solid #ddd;display:grid;gap:7px;padding:10px;border-radius:6px}
+#ical-kinds input{width:auto;min-height:0}
+#catchup{margin:8px 0}#visitor{margin-bottom:12px}#visitor button{margin-left:5px}
+#admin-classes .row,#today-list .row{flex-wrap:wrap;gap:6px}
+#own-uid,.live-card p{white-space:pre-wrap;overflow-wrap:anywhere}
+#history-content .live-card{margin-bottom:10px}
+#admin-hub .row,#today-list .row{padding:10px 0}
+dialog input,dialog label,dialog .live-card,.week-picker label{min-width:0;max-width:100%}
+@media(max-width:650px){
+.tabs button{white-space:normal;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.tabs [data-tab="scope"]{font-size:11px}
+#today-list .row{align-items:start}
+.dialog-panel .fields,.week-picker{grid-template-columns:minmax(0,1fr)}
+.month-controls .action-row{flex-wrap:wrap}
+}
+
+.plan-fold-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.plan-fold-tools button{font-size:.78rem;padding:5px 9px;min-height:32px}.plan-fold-tools label{font-size:.8rem}.plan-fold-tools select{font-size:.85rem}.plan-fold{border:1px solid #dce3eb;border-radius:7px;margin:6px 0;overflow:hidden}.plan-fold>summary{cursor:pointer;padding:10px;background:#f4f7fb;overflow-wrap:anywhere;font-weight:600}.plan-fold>summary small{display:block;font-weight:400;color:#596779;margin:3px 0 0 17px}.plan-fold-body{padding:2px 9px}.plan-fold .plan-child{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid #e8edf2;font-size:.82rem;min-width:0}.plan-child:last-child{border-bottom:0}.plan-child>span{min-width:0;overflow-wrap:anywhere}.plan-child .saved-actions,.plan-child .draft-compact-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;flex-shrink:0}.plan-child button{font-size:.72rem;padding:4px 7px;min-height:30px}.plan-fold .draft-edit-row{margin:5px 0}.plan-child.is-done>span{color:#65717c;text-decoration:line-through}
+
+/* Ver.2.2.3: マイページのみ */
+.plan-week>summary{background:#eaf0f6;color:#23456b}
+.plan-week>.plan-fold-body{padding:2px 8px 6px}
+.plan-week .plan-fold>summary{background:#f7f9fc}
+.plan-week .plan-fold{margin:6px 0}
+#task-visibility{max-width:230px}
+.plan-delete-panel{margin:10px 0;padding:10px;border:1px solid #dce3eb;border-radius:7px;background:#fafafa}
+.plan-delete-panel>summary{cursor:pointer;font-weight:600}
+#plan-delete-choices{max-height:240px;overflow:auto}
+#plan-delete-choices .check-row{overflow-wrap:anywhere;margin:6px 0}
+#draft-top-actions{position:sticky;top:114px;z-index:7;background:white;padding:8px;border:1px solid #dce3eb;border-radius:6px;box-shadow:0 2px 5px #00000015;align-items:center}
+#draft-top-actions #edit-status{flex-basis:100%;margin:0}
+#draft-top-actions button{min-height:40px}
+#draft-days .draft-edit-row{scroll-margin-top:190px}
+@media(max-width:760px){
+ #draft-top-actions{top:52px}
+ #draft-days .draft-edit-row{scroll-margin-top:132px}
+ .plan-week>.plan-fold-body{padding:2px 5px 5px}
+ .plan-delete-panel .fields{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="loading" class="loading" role="status"><div><div class="logo-icon">WC</div><h2>WaseCal131を準備中</h2><p id="loading-message">ログイン状態を確認しています…</p><progress></progress></div></div>
+<div id="login-screen" class="card" hidden>
+ <h1>WaseCal131</h1><p class="muted">Ver.2.2.3 · 学校アカウント</p>
+ <form id="auth-form" class="live-form"><label>学校メールアドレス<input id="auth-email" type="email" autocomplete="username" required></label>
+  <label>パスワード<input id="auth-password" type="password" autocomplete="current-password" required></label>
+  <button type="submit" id="login-btn">ログイン</button>
+  <div class="action-row"><button type="button" id="register-btn" class="secondary">新規登録</button><button type="button" id="password-reset-btn" class="secondary">パスワード再設定</button></div>
+ </form>
+ <div id="login-message" role="status" hidden></div>
+ <form id="enrol-form" class="live-form" hidden>
+ <h2>所属クラスを選択</h2><p id="enrol-year" class="muted"></p>
+ <label>所属クラス<select id="enrol-class" required></select></label>
+ <p class="banner">正しいクラスを選択してください。年度内は自分で変更できません。間違えた場合は管理者に連絡してください。</p>
+ <button type="submit" id="enrol-submit">登録して利用を開始</button>
+</form>
+<div id="login-extra" hidden><div class="action-row"><button type="button" id="verify-check-btn">確認済みか再チェック</button><button type="button" class="secondary" id="resend-btn">確認メール再送信</button><button type="button" class="secondary" id="login-logout-btn">ログアウト</button></div><p id="login-uid" hidden></p></div>
+ <p class="muted" style="margin-top:12px">確認済みの学校メールと所属クラスの選択が必要です。</p>
+</div>
+<div id="app-container" hidden>
+<header class="top"><div class="topinner"><div class="logo"><span class="logo-icon" id="class-logo">WC</span><div><strong id="class-title">WaseCal131</strong><small id="class-subtitle">Ver.2.2.3</small></div></div><span id="connection-indicator">接続確認中</span></div></header>
+<nav class="tabs" aria-label="メインメニュー">
+<button data-tab="calendar" class="active"><span class="nav-icon">▦</span>カレンダー</button>
+<button data-tab="board"><span class="nav-icon">▤</span>掲示板</button>
+<button data-tab="scope"><span class="nav-icon">▧</span>課題・試験範囲</button>
+<button data-tab="mine"><span class="nav-icon">✓</span>マイページ</button>
+<button data-tab="settings"><span class="nav-icon">⚙</span>設定</button>
+</nav>
+<main class="shell"><div id="visitor" class="banner" hidden><strong id="viewing"></strong> <button type="button" id="home-class">所属クラスに戻る</button></div><div id="app-status" role="status" hidden></div>
+<section id="calendar" class="stack">
+<div class="title-row"><div><h1>カレンダー</h1><p class="muted" id="date-label"></p></div><button id="today" class="primary">今日へ</button></div>
+<div class="card hero"><div><h2>次の定期試験まで</h2><p id="exam-label">定期試験の日程は未登録です</p></div><div><div class="number" id="countdown"></div><p class="muted">日</p></div></div>
+<div class="card"><div class="card-head"><h2>今日のまとめ</h2><span class="muted">マイページと連動</span></div><div class="summary"><div class="metric"><b id="today-tasks">0</b><span>本日締切・未提出</span></div><div class="metric"><b id="tomorrow-tasks">0</b><span>明日締切・未提出</span></div><div class="metric"><b id="today-plans">0</b><span>今日の勉強計画</span></div></div><div id="today-list"></div></div>
+<div class="card calendar-preserved" id="monthly-panel">
+ <div class="calendar-header"><button type="button" id="prev" aria-label="前月">前月</button><h2 id="month-title"></h2><button type="button" id="next" aria-label="翌月">翌月</button></div>
+ <div class="month-controls"><span class="muted">日付を押すとその週の一覧へ移動します。</span><div class="action-row" style="margin:0"><button type="button" id="new-event">予定を追加</button><button type="button" id="new-batch" class="secondary">課題を一括入力</button><button type="button" id="new-ical" class="secondary">.ics 出力</button><button type="button" id="jump-week">週間表示へ ↓</button></div></div>
+ <p class="scroll-hint">← 左右にスクロールすると、月間カレンダー全体を従来の大きさで確認できます。</p>
+ <p class="fit-hint">表全体を縮小しています。日付を押すと週間表示で詳しく確認できます。</p>
+ <div class="calendar-scroll-wrapper" id="month-scroll" tabindex="0" role="region" aria-label="月間カレンダー（横スクロール）">
+  <div class="month-scale-frame" id="month-scale-frame"><div class="calendar-grid" id="month-grid"></div></div>
+ </div>
+ <div class="legend"><span><i class="dot" style="color:#1e88e5"></i>課題</span><span><i class="dot" style="color:#e53935"></i>テスト</span><span><i class="dot" style="color:#4caf50"></i>行事</span><span><i class="dot" style="color:#fb8c00"></i>部活動</span><span><i class="dot" style="color:#8e24aa"></i>その他</span></div>
+ <p class="muted" style="margin-top:8px">共有予定と自分の個人予定を表示しています。長期休暇・定期試験の間は週間表示で通常時間割を表示しません。</p>
+</div>
+<div class="card week-preserved" id="weekly-panel">
+ <div class="card-head"><h2>1週間の予定</h2><button type="button" class="secondary" id="jump-month">月間表示へ ↑</button></div>
+ <div class="week-nav"><strong id="week-label"></strong><div class="week-nav-actions"><button type="button" id="prev-week">前週</button><button type="button" id="current-week">今週</button><button type="button" id="next-week">翌週</button></div></div>
+ <div class="fields"><label>検索<input id="search" placeholder="予定・科目で検索"></label><label>科目<select id="subject-filter"><option value="">すべて</option><option>数学</option><option>英語</option><option>国語</option></select></label></div>
+ <div class="daylist" id="agenda"></div>
+</div>
+</section>
+<section id="board" class="stack" hidden>
+ <div class="title-row"><div><h1>クラス掲示板</h1><p class="muted">クラス内で共有・全員投稿可能</p></div></div>
+ <div class="card"><h2 id="board-form-title">お知らせを投稿</h2>
+ <form id="board-form" class="live-form"><label>お知らせ内容<textarea id="board-text" maxlength="2000" required placeholder="例：次回のHRについて"></textarea></label>
+ <div class="action-row"><button type="submit" id="board-submit">投稿する</button><button type="button" id="board-cancel" class="secondary" hidden>キャンセル</button></div><div id="board-message" role="status" hidden></div></form></div>
+ <div class="card"><h2>最近のお知らせ</h2><div id="board-list"></div></div>
+</section>
+<section id="scope" class="stack" hidden>
+ <div class="title-row"><div><h1>課題・試験範囲</h1><p class="muted">学年全体に共有します。短期課題はカレンダーから登録してください。</p></div></div>
+ <div class="card"><h2 id="scope-form-title">課題・試験範囲を投稿</h2>
+ <form id="scope-form" class="live-form"><div class="fields"><label>種類<select id="scope-type"><option value="exam">試験範囲</option><option value="long">長期課題（全クラス）</option></select></label><label id="scope-due-label" hidden>提出期限<input type="date" id="scope-due"></label></div><div class="fields"><label>科目<input id="scope-subject" maxlength="60"></label><label id="scope-exam-label">試験名（任意）<input id="scope-exam" maxlength="100" list="exam-names" placeholder="既存試験から選択／自由入力"><datalist id="exam-names"></datalist></label></div>
+ <label>タイトル<input id="scope-title" maxlength="200" required></label><label>詳細・メモ<textarea id="scope-detail" maxlength="4000"></textarea></label>
+ <label>画像（任意、JPEG/PNG/GIF/WebP、2MB以下）<input id="scope-image" type="file" accept="image/jpeg,image/png,image/gif,image/webp"></label><p id="scope-existing-image" class="muted" hidden></p>
+ <label id="scope-remove-image-label" hidden><input id="scope-remove-image" type="checkbox"> 添付画像を取り除く</label>
+ <div class="action-row"><button type="submit" id="scope-submit">投稿する</button><button type="button" id="scope-cancel" class="secondary" hidden>キャンセル</button></div><div id="scope-message" role="status" hidden></div></form></div>
+ <div class="card"><div class="card-head"><h2>登録済みの課題・試験範囲</h2><label>絞り込み<input id="scope-filter" placeholder="科目・試験名・タイトル"></label></div><div id="scope-list"></div></div>
+</section>
+<section id="mine" class="stack" hidden><div class="title-row"><div><h1>マイページ</h1><p class="muted">自分だけの課題・勉強計画</p></div><button type="button" id="jump-planner">勉強計画を作る</button></div>
+<div class="card"><div id="personal-message" role="status" hidden></div><div class="card-head"><h2>課題の進捗</h2><span id="progress-count" class="muted"></span></div><label>締切を過ぎた課題の表示<select id="task-visibility"><option value="hide">非表示</option><option value="unfinished">未提出だけ表示</option><option value="all">すべて表示</option></select></label><div id="task-list"></div></div>
+<div class="card"><div class="card-head"><h2>勉強計画</h2><label style="min-width:120px">表示順<select id="plan-order"><option value="date">日付ごと</option><option value="task">課題・内容ごと</option></select></label></div><div id="catchup"></div>
+<div id="plan-delete-result" role="status" hidden></div><details id="plan-delete-panel" class="plan-delete-panel"><summary>勉強計画を一括削除</summary>
+ <p class="muted">保存済みの計画単位で削除します。課題そのものや進捗は削除されません。削除した計画は設定の復元機能で30日間復元できます。</p>
+ <label>削除する計画<select id="plan-delete-mode"><option value="selected">選択した計画のみ</option><option value="range">開始日で範囲指定</option><option value="all">すべての勉強計画</option></select></label>
+ <div id="plan-delete-range" class="fields" hidden><label>開始日（から）<input id="plan-delete-from" type="date"></label><label>開始日（まで）<input id="plan-delete-to" type="date"></label></div>
+ <div id="plan-delete-choices"></div>
+ <p class="muted" id="plan-delete-count"></p>
+ <button id="plan-delete-apply" type="button" class="danger" disabled>選択した計画を削除</button>
+ <div id="plan-delete-status" role="status" hidden></div>
+</details><div class="plan-fold-tools" id="saved-fold-tools"></div><div id="plan-list"></div></div>
+<div class="card" id="weekly-planner">
+ <div class="card-head"><h2>勉強計画を作る</h2><span class="pill task" id="study-item-count">未登録</span></div>
+ <p class="planner-note">課題と暗記をまとめて登録し、各日の勉強可能時間に合わせて計画を作ります。</p>
+ <div class="week-picker"><label>開始日<input id="planner-start" type="date"></label>
+ <label>日数<select id="planner-days"><option value="7">7日間</option><option value="14">14日間</option><option value="21">21日間</option><option value="30">30日間</option><option value="60">60日間</option><option value="">終了日で指定</option></select></label>
+ <label>終了日<input id="planner-end" type="date"></label><div><strong id="planner-range"></strong><p class="muted">最長60日。開始日ごとに1件保存できます。</p></div></div>
+ <div class="step-tabs" role="group" aria-label="勉強計画の作成手順">
+  <button type="button" data-step="items" class="active">① 学習内容</button><button type="button" data-step="capacity">② 勉強可能時間</button><button type="button" data-step="result">③ 計画・編集</button>
+ </div>
+ <div id="planner-status" role="status" hidden></div>
+ <div class="step-pane" id="step-items">
+  <h3 class="section-heading">期間内の課題・テストを選択</h3>
+   <p class="planner-note">項目ごとに学習方法を選べます。暗記は1日おき、締切・テスト当日までです。</p>
+   <div id="calendar-task-choices"></div><h3 class="section-heading">自分で学習内容を追加</h3>
+  <div class="kind-tabs" role="group" aria-label="学習の種類"><button type="button" data-kind="assignment" class="active">課題</button><button type="button" data-kind="memorization">暗記</button></div>
+  <div id="kind-assignment">
+   <div class="input-box"><h4>カレンダーにない課題も追加</h4>
+    <div class="fields">
+     <label>課題名<input id="manual-title" type="text" maxlength="200" placeholder="例：試験対策プリント"></label>
+     <label>合計所要時間（分）<input id="manual-minutes" type="number" min="1" max="5040" placeholder="例：90"></label>
+     <label>締切日<input id="manual-due" type="date"></label>
+    </div>
+    <div class="action-row"><button type="button" id="add-manual">課題を追加</button></div>
+   </div>
+   <div id="manual-list"></div>
+  </div>
+  <div id="kind-memorization" hidden>
+   <h3 class="section-heading">暗記・復習したい内容</h3>
+   <p class="planner-note">1日おき（例：月・水・金・日）に予定を入れます。1回に必要な時間を入力してください。開始日を自由に指定できます。空欄なら初日または2日目から自動調整します。</p>
+   <div class="input-box"><div class="fields">
+    <label>暗記する内容<input id="memory-title" type="text" maxlength="200" placeholder="例：英単語 Unit 5〜6"></label>
+    <label>1回の所要時間（分）<input id="memory-minutes" type="number" min="1" max="720" value="15"></label>
+    <label>暗記の開始日（空欄＝自動）<input id="memory-phase" type="date"></label>
+   </div><div class="action-row"><button type="button" id="add-memory">暗記を追加</button></div></div>
+   <div id="memory-list"></div>
+  </div>
+  <div class="action-row"><button type="button" id="go-capacity">② 勉強可能時間へ</button></div>
+ </div>
+ <div class="step-pane" id="step-capacity" hidden>
+  <h3 class="section-heading">1日ごとの勉強可能時間</h3>
+  <p class="planner-note">各日について入力してください。勉強できない日は「0分」です。</p>
+  <div class="quick-fill"><label>全日同じ時間（分）<input id="fill-minutes" type="number" min="0" max="720" value="60"></label><button type="button" id="fill-days">全日に入力</button></div>
+  <div class="capacity-grid" id="capacity-days"></div>
+  <p class="muted" id="capacity-summary"></p><div class="action-row"><button type="button" class="secondary" id="back-items">学習内容に戻る</button><button type="button" id="generate-plan">③ 勉強計画を作成</button></div>
+ </div>
+ <div class="step-pane" id="step-result" hidden>
+  <h3 class="section-heading">作成結果・編集</h3>
+  <div id="draft-top-actions" class="draft-top-actions" hidden><button type="button" id="save-plan-top">計画を保存</button><button type="button" id="expand-all" class="secondary">すべて編集</button><div id="edit-status" role="status" hidden></div></div>
+  <div id="result-summary" class="result-box"></div>
+  <div class="plan-fold-tools" id="draft-fold-tools"><label>表示順<select id="draft-order"><option value="date">日付ごと</option><option value="task">課題・内容ごと</option></select></label></div><div id="draft-days"></div>
+  <div id="draft-controls" class="result-controls" hidden>
+   <div class="input-box"><h4>計画に項目を追加（任意）</h4><div class="fields">
+    <label>名称<input id="edit-add-title" maxlength="200" placeholder="例：国語の復習"></label>
+    <label>種類<select id="edit-add-kind"><option value="assignment">課題</option><option value="memorization">暗記</option></select></label>
+    <label>日付<input id="edit-add-date" type="date"></label>
+    <label>時間（分）<input id="edit-add-minutes" type="number" min="1" max="720" placeholder="例：20"></label>
+   </div><div class="action-row"><button type="button" class="secondary" id="edit-add-row">項目を追加</button></div></div>
+   <p class="planner-note">日付・名称・分数を編集、不要な項目を削除できます。保存前に時間超過や課題の締切を再確認します。</p>
+   <div class="action-row"><button type="button" id="save-plan">勉強計画を保存</button><button type="button" class="secondary" id="regenerate-plan">入力から再作成</button></div>
+  </div>
+ </div>
+</div>
+</section>
+<section id="settings" class="stack" hidden>
+ <div class="title-row"><div><h1>設定</h1><p class="muted">アカウント・通知・管理機能</p></div></div>
+ <div class="card"><div class="card-head"><h2>アカウント</h2><span id="account-role" class="pill task"></span></div><p id="account-summary"></p><details><summary>自分のUIDを確認</summary><code id="own-uid"></code><p class="muted">HR任命などのため、必要な場合だけ管理者へ直接お伝えください。</p></details><p class="muted">メールアドレスは共有画面に表示しません。</p><div class="action-row"><button type="button" id="logout-btn" class="secondary">ログアウト</button></div></div>
+ <div class="card"><h2>カレンダー表示</h2><label>月間表示の形式<select id="calendar-display"><option value="scroll">横スクロール（従来の大きさ）</option><option value="fit">全体表示（表全体を縮小）</option></select></label><p class="muted">この端末に保存します。全体表示は文字・セル・余白の比率を保って縮小します。細かい予定は日付を押して週間一覧から確認・編集できます。</p><div id="display-message" role="status" hidden></div></div>
+ <div class="card"><h2>通知設定</h2><form id="notification-form" class="live-form">
+ <p class="muted">通知をONにすると、配信専用アカウントが通知判定のため当年度の予定・個人予定・学年共通の投稿（画像本体を除く）・勉強計画・進捗・端末の通知登録情報を読み取ります。通知本文には氏名・メールアドレス・課題名等は表示しません。設定からいつでも停止できます。</p>
+ <div class="fields"><label>通知全体<select id="notify-on"><option value="off">OFF</option><option value="on">ON</option></select></label><label>課題・締切前日（日本時間）<input id="notify-time" type="time" value="18:00" required></label></div>
+ <label class="check-row"><input type="checkbox" id="notify-previous" checked> 締切前日の課題（提出済みを除く）</label>
+ <div class="fields"><label class="check-row"><input type="checkbox" id="notify-today" checked> 当日の締切</label><label>時刻<input id="notify-today-time" type="time" value="07:00" required></label></div>
+ <div class="fields"><label class="check-row"><input type="checkbox" id="notify-test" checked> 翌日のテスト・定期試験</label><label>時刻<input id="notify-test-time" type="time" value="20:00" required></label></div>
+ <div class="fields"><label class="check-row"><input type="checkbox" id="notify-study" checked> 今日の勉強計画（未完了）</label><label>時刻<input id="notify-study-time" type="time" value="17:00" required></label></div>
+ <label class="check-row"><input type="checkbox" id="notify-annual" checked> 年度更新のお知らせ</label>
+ <label>開始時間を指定した勉強計画の通知<select id="notify-study-lead"><option value="15">15分前</option><option value="30" selected>30分前</option><option value="60">60分前</option></select></label><p class="muted">計画の編集で開始時刻を設定できます。設定しない計画は毎日の指定時刻にまとめて通知します。配信サービスの遅延により正確な時刻は保証されません。詳細な予定名はロック画面に表示しません。</p>
+ <button type="submit">設定を保存</button><div id="notification-message" role="status" hidden></div></form>
+ <hr><h3>この端末の通知</h3><p id="push-state" class="muted">状態を確認しています。</p>
+ <div class="action-row"><button type="button" id="push-enable">この端末で通知を許可</button><button type="button" id="push-disable" class="secondary">この端末の通知を停止</button></div><div id="push-message" role="status" hidden></div><p class="muted">iPad/iPhoneではホーム画面に追加してから許可してください。定時配信は別途設定する配信処理で行います。端末や学校の制限がある場合は利用できません。</p>
+ </div>
+ <div class="card" id="admin-hub" hidden>
+ <div class="card-head"><h2>管理者ダッシュボード</h2><button type="button" id="refresh-members" class="secondary">再集計</button></div>
+ <p id="admin-total" role="status"></p><div id="admin-classes"></div>
+ <p class="muted">クラスを開いて時間割・行事・お知らせを管理できます。自分の所属は変わりません。</p>
+ <details class="admin-details"><summary>HR委員の任命・解除</summary>
+ <form id="role-form" class="live-form">
+ <label>対象者のクラス<select id="role-class" required></select></label>
+ <label>本人から受け取ったUID<input id="role-uid" required autocomplete="off" maxlength="120"></label>
+ <label>変更後<select id="role-new"><option value="hr">HR委員</option><option value="student">メンバー</option></select></label>
+ <button type="submit">対象を確認</button><div id="role-message" role="status" hidden></div>
+ </form></details>
+</div>
+
+<div class="card" id="year-admin" hidden><h2>年度更新（管理者専用）</h2><p id="year-current"></p>
+ <form id="year-form" class="live-form"><div class="fields"><label>次年度<input id="year-next" type="number" readonly></label><label>次の学年<input id="grade-next" type="number" readonly></label></div>
+ <label>次のクラス（半角英字・カンマ区切り）<input id="year-classes" required maxlength="80" placeholder="A, B, C, D, E, F, G"></label>
+ <p class="banner">実行すると旧年度の共有データは保持されたまま利用対象外となります。全員が新しいクラスを選択し直します。個人データは引き継ぎます。</p>
+ <button type="submit" class="btn-danger" id="year-submit">年度更新を実行する</button><div id="year-message" role="status" hidden></div></form>
+ <hr><h3>登録間違いの修正</h3>
+ <form id="correction-form" class="live-form"><label>対象ユーザーのUID<input id="correction-uid" required maxlength="120"></label><label>正しいクラス<select id="correction-class" required></select></label><button type="submit">所属を修正</button><div id="correction-message" role="status" hidden></div></form>
+ </div>
+ <div class="card"><h2>時間割・試験・休業期間</h2><p id="management-label" class="muted"></p>
+  <details id="tt-admin" class="admin-details" hidden><summary>通常時間割の設定（HR・管理者）</summary><form id="timetable-form" class="live-form"><div class="tt-form-grid" id="timetable-inputs"></div><p class="muted">保存すると変更したコマのみ更新します。同時に変更されたコマがある場合は保存が中止されます。</p><div class="action-row"><button type="submit">時間割を保存</button><button type="button" id="reload-tt" class="secondary">最新の時間割を読み込む</button></div><div id="tt-message" role="status" hidden></div></form></details>
+  <details id="exam-admin" class="admin-details" hidden><summary>定期試験の日程・時間割（HR・管理者）</summary><form id="exam-form" class="live-form"><div class="fields"><label>開始日<input id="exam-start" type="date" required></label><label>終了日<input id="exam-end" type="date" required></label><label>試験名（任意）<input id="exam-name" maxlength="100" list="exam-names" placeholder="未入力は「定期試験」"></label></div><button type="button" id="exam-generate" class="secondary">日別時間割を作る（最大3限）</button><div id="exam-daily-inputs"></div><div class="action-row"><button type="submit" id="exam-submit">試験を登録</button><button type="button" id="exam-cancel" class="secondary" hidden>キャンセル</button></div><div id="exam-message" role="status" hidden></div></form><div id="exam-list"></div></details>
+  <details class="admin-details"><summary>長期休業期間</summary><form id="vacation-form" class="live-form"><div class="fields"><label>開始日<input id="vacation-start" type="date" required></label><label>終了日<input id="vacation-end" type="date" required></label><label>休暇名<input id="vacation-name" maxlength="100" required></label></div><div class="action-row"><button type="submit" id="vacation-submit">休業期間を追加</button><button type="button" id="vacation-cancel" class="secondary" hidden>キャンセル</button></div><div id="vacation-message" role="status" hidden></div></form><div id="vacation-list"></div></details>
+  <details class="admin-details"><summary>削除済みデータの復元（30日以内）</summary><p class="muted">共有データはHR・管理者、個人データは本人が復元できます。</p><div id="trash-list"></div></details>
+  <details class="admin-details"><summary>最近の更新履歴</summary><p class="muted">更新者のメールアドレス・UIDは表示しません。</p><div id="recent-history"></div></details>
+ </div>
+</section>
+</main>
+</div>
+<dialog class="dialog-panel" id="event-dialog">
+ <div class="card-head"><h2 id="event-title">予定を追加</h2><button type="button" class="secondary" id="event-close">閉じる</button></div>
+ <form id="event-form" class="live-form"><div class="fields">
+  <label>タグ<select id="event-tag"><option value="task">課題（青）</option><option value="test">テスト（赤）</option><option value="success">行事・イベント（緑）</option><option value="warning">部活動・習い事（オレンジ）</option><option value="purple">その他（紫）</option></select></label>
+  <label>日付<input id="event-date" type="date" required></label><label id="until-wrap">この日まで毎日複製（任意）<input id="event-until" type="date"></label><label>時間・何時間目<input id="event-time" maxlength="100" placeholder="例：10:00、3時間目"></label>
+  <label>科目（任意）<input id="event-subject" maxlength="60"></label>
+  <label class="full-width">予定内容<textarea id="event-desc" maxlength="500" required></textarea></label>
+ </div><p id="event-scope-note" class="muted"></p><div class="action-row"><button type="submit" id="event-submit">予定を追加</button><button type="button" class="secondary" id="event-copy" hidden>翌日に複製</button><button type="button" class="secondary" id="event-ics" hidden>この予定を .ics 出力</button><button type="button" class="secondary" id="event-history" hidden>更新履歴</button></div><div id="event-message" role="status" hidden></div></form>
+</dialog>
+<dialog class="dialog-panel" id="move-dialog">
+ <div class="card-head"><h2>未完了分の再調整</h2><button class="secondary" data-close>閉じる</button></div>
+ <p class="muted">完了済み・今日以降・短期課題は動かしません。未完了の長期課題などを優先し、暗記は1日おきの空き枠に移します。</p>
+ <div id="move-list"></div><div id="move-message" role="status" hidden></div>
+ <button type="button" id="move-apply">この内容で保存</button>
+</dialog>
+<dialog class="dialog-panel" id="batch-dialog">
+ <div class="card-head"><h2>課題の一括入力</h2><button class="secondary" data-close>閉じる</button></div>
+ <p class="muted">1行につき課題1件、最大100件。登録先は確認画面でまとめて選びます。</p>
+ <details><summary>表から貼り付ける</summary>
+ <label>日付・科目・内容・時間（任意）の順、タブ区切り／見出しなし<textarea id="batch-text" placeholder="2026/12/20&#9;数学&#9;問題集 P.10&#9;3限"></textarea></label>
+ <button type="button" class="secondary" id="batch-load">行に変換</button></details>
+ <form class="live-form" id="batch-form"><div id="batch-list"></div>
+ <div class="action-row"><button type="button" id="batch-add" class="secondary">＋ 行を追加</button><button type="submit">確認へ</button></div>
+ <div id="batch-error" role="status" hidden></div></form>
+</dialog>
+<dialog class="dialog-panel" id="review-dialog">
+ <div class="card-head"><h2>登録内容の確認</h2><button class="secondary" id="review-back" data-close>入力へ戻る</button></div>
+ <div id="review-list"></div>
+ <form class="live-form" id="review-form">
+ <label>公開範囲<select id="event-scope" required><option value="">選択してください</option><option value="personal">自分だけ</option><option value="shared">クラスで共有</option></select></label>
+ <div id="review-message" role="status" hidden></div><button id="review-save">登録する</button></form>
+</dialog>
+<dialog class="dialog-panel" id="ical-dialog">
+ <div class="card-head"><h2>カレンダーに書き出す</h2><button class="secondary" data-close>閉じる</button></div>
+ <form class="live-form" id="ical-form">
+ <div class="fields"><label>開始日<input id="ical-from" type="date" required></label><label>終了日<input id="ical-to" type="date" required></label></div>
+ <fieldset id="ical-kinds"><legend>書き出す内容</legend>
+ <label><input type="checkbox" value="task" checked> 課題・長期課題</label>
+ <label><input type="checkbox" value="test" checked> テスト</label>
+ <label><input type="checkbox" value="event" checked> その他の予定</label>
+ <label><input type="checkbox" value="exam" checked> 定期試験</label>
+ <label><input type="checkbox" value="holiday"> 長期休暇</label>
+ <label><input type="checkbox" value="personal"> 個人予定も含む</label>
+ <label><input type="checkbox" value="plans"> 勉強計画</label></fieldset>
+ <p class="muted">日本時間で書き出します。時限などは終日扱いです。自動同期はしません。個人の情報を含むファイルは共有しないでください。</p>
+ <div id="ical-msg" role="status" hidden></div><button>選んだ内容を保存（.ics）</button>
+ </form></dialog>
+
+<dialog class="dialog-panel" id="history-dialog"><div class="card-head"><h2>更新履歴</h2><button type="button" class="secondary" id="history-close">閉じる</button></div><div id="history-content"></div></dialog>
+
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
+<script>
+// Firebase コンソールの Web アプリ設定を転記する（公開可能なクライアント設定のみ）。
+const firebaseConfig = {
+  "apiKey": "AIzaSyBVZAp-wv3U0ayU5LNnTja18rH5QAJZNZ8",
+  "authDomain": "fir-test2-4c07d.firebaseapp.com",
+  "databaseURL": "https://fir-test2-4c07d-default-rtdb.firebaseio.com",
+  "projectId": "fir-test2-4c07d",
+  "storageBucket": "fir-test2-4c07d.firebasestorage.app",
+  "messagingSenderId": "435756446816",
+  "appId": "1:435756446816:web:809f4e30aa961257b9ff05"
+};
+const SCHOOL_DOMAIN = "waseda-h.ed.jp"; // @ は付けない
+const VAPID_PUBLIC_KEY = "BCuR7Td5WXu2GUoVK_Ho9as2Lh4wzLoYRi1u9TeWy0i6c7sxfBPPXOCRnKcllaybPQgFZ_MBD6vjBipSxxHe9Xs"; // 通知用公開鍵。秘密鍵は絶対に入れない。
+
+function parseDate(value){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))throw Error('日付形式が不正です。');
+  const d=new Date(value+'T00:00:00Z');
+  if(!Number.isFinite(d.valueOf())||d.toISOString().slice(0,10)!==value)throw Error('存在しない日付です。');
+  return d;
+}
+const formatDate=d=>d.toISOString().slice(0,10);
+function addDays(value,n){
+  const d=parseDate(value);d.setUTCDate(d.getUTCDate()+n);return formatDate(d);
+}
+function todayJST(now=new Date()){
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+  const get=t=>parts.find(p=>p.type===t).value;
+  return get('year')+'-'+get('month')+'-'+get('day');
+}
+function changeMonth(value,delta){
+  const d=parseDate(value);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+delta);return formatDate(d);
+}
+function weekStart(value){
+  const day=parseDate(value).getUTCDay();return addDays(value,-day);
+}
+function monthWeeks(value){
+  const first=value.slice(0,7)+'-01';parseDate(first);
+  const last=addDays(changeMonth(first,1),-1);
+  const result=[];
+  for(let start=weekStart(first);start<=last;start=addDays(start,7))
+    result.push(Array.from({length:7},(_,i)=>addDays(start,i)));
+  return result;
+}
+// A bar is clipped only by a week row and by month edges. Timetable is independent.
+function vacationSegments(month, vacations){
+  const weeks=monthWeeks(month),start=month.slice(0,7)+'-01',end=addDays(changeMonth(start,1),-1);
+  return weeks.map((days)=>{
+    const weekStart=days[0],weekEnd=days[6], bars=[];
+    for(const v of vacations){
+      parseDate(v.start);parseDate(v.end);
+      if(v.start>v.end)throw Error('休業の開始日・終了日が逆です。');
+      const from=[v.start,start,weekStart].sort().at(-1),to=[v.end,end,weekEnd].sort()[0];
+      if(from>to)continue;
+      bars.push({id:v.id,name:v.name,columnStart:days.indexOf(from)+1,columnEnd:days.indexOf(to)+2,continuesBefore:v.start<from,continuesAfter:v.end>to});
+    }
+    // Multiple simultaneous periods get their own lanes (no overlay on timetable).
+    bars.sort((a,b)=>a.columnStart-b.columnStart||a.columnEnd-b.columnEnd);
+    const lanes=[];
+    for(const bar of bars){
+      let index=lanes.findIndex(lane=>lane<=bar.columnStart);
+      if(index<0){index=lanes.length;lanes.push(0);}
+      lanes[index]=bar.columnEnd;bar.lane=index;
+    }
+    return {days,bars,laneCount:lanes.length};
+  });
+}
+function validateVacation(start,end,existing=[]){
+  parseDate(start);parseDate(end);
+  if(start>end)throw Error('終了日は開始日以降にしてください。');
+  return existing.filter(v=>v.start<=end&&start<=v.end);
+}
+
+// Weekly planner: assignment deadlines take precedence over alternating-day recall sessions.
+// All calculations use date strings in JST calendar terms; no network access.
+
+const whole=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+const titleOf=(value)=>typeof value==='string'?value.trim():'';
+function weeklyDates(start,span=7){
+  if(!whole(span,1,60))throw Error("期間は1〜60日で指定してください。");
+  parseDate(start);
+  return Array.from({length:span},(_,i)=>addDays(start,i));
+}
+function weeklyTasks(events,start,span=7){
+  const dates=weeklyDates(start,span);
+  return events.filter(e=>['task','test'].includes(e.tag)&&e.date>=dates[0]&&e.date<=dates.at(-1)).sort((a,b)=>a.date.localeCompare(b.date)||a.desc.localeCompare(b.desc,'ja'));
+}
+function validateWeeklyCapacity(start,capacities,existing=[]){
+  const dates=weeklyDates(start,Object.keys(capacities).length),remaining=new Map(),baselineOverages=[];
+  for(const date of dates){
+    const cap=capacities[date];
+    if(!whole(cap,0,720))throw Error(date+' の勉強可能時間を0〜720分の整数で入力してください。');
+    const used=existing.filter(e=>e.date===date).reduce((sum,e)=>{
+      if(!whole(e.minutes,1,720))throw Error('既存計画の時間を確認してください。');
+      return sum+e.minutes;
+    },0);
+    remaining.set(date,Math.max(0,cap-used));
+    if(used>cap)baselineOverages.push({date,minutes:used-cap});
+  }
+  return {dates,remaining,baselineOverages};
+}
+function allocateAssignments(jobs,remaining){
+  const free=new Map(remaining),rows=[],shortages=[],amounts=[];
+  for(const job of jobs){
+    let left=job.minutes;
+    for(const [date,available] of free){
+      if(!left||date>job.due)break;
+      if(!available)continue;
+      const minutes=Math.min(left,available);
+      rows.push({kind:'assignment',title:job.title,subject:job.subject||'',taskId:job.taskId||'',itemId:job.id,date,minutes,due:job.due,done:false});
+      free.set(date,available-minutes);left-=minutes;
+    }
+    amounts.push(job.minutes-left);
+    if(left)shortages.push({id:job.id,title:job.title,due:job.due,minutes:left});
+  }
+  return {rows,shortages,amounts,free};
+}
+function createWeeklyPlan({start,capacities,assignments=[],memorization=[],existing=[]}){
+  const {dates,remaining,baselineOverages}=validateWeeklyCapacity(start,capacities,existing),end=dates.at(-1);
+  if(!assignments.length&&!memorization.length)throw Error('課題または暗記を1件以上登録してください。');
+  const ids=new Set();
+  const checkId=i=>{
+    if(typeof i!=='string'||!i||ids.has(i))throw Error('学習項目IDが重複または不正です。');
+    ids.add(i);
+  };
+  const jobs=assignments.map(j=>{
+    checkId(j.id);parseDate(j.due);
+    if(!titleOf(j.title)||!whole(j.minutes,1,5040)||j.due<start||j.due>end)throw Error('課題の名称・所要時間・締切を確認してください。');
+    return {...j,title:titleOf(j.title)};
+  }).sort((a,b)=>a.due.localeCompare(b.due));
+  const memory=memorization.map(m=>{
+    checkId(m.id);
+    if(!titleOf(m.title)||!whole(m.minutes,1,720)||!(m.phase==='auto'||whole(m.phase,0,59)))throw Error('暗記の名称・1回分の時間・開始日を確認してください。');
+    return {...m,title:titleOf(m.title)};
+  });
+  // First compute the highest feasible task allocation under deadlines.
+  // Reserving a memorization session is allowed only if every task retains its baseline allocated minutes.
+  const baseline=allocateAssignments(jobs,remaining);
+  const preservesTasks=free=>allocateAssignments(jobs,free).amounts.every((n,i)=>n===baseline.amounts[i]);
+  let free=new Map(remaining);
+  const memoryRows=[],removedMemory=[],memoryPhases=[];
+  function evaluatePhase(item,phase){
+    const nextFree=new Map(free),kept=[],removed=[];
+    for(let i=phase;i<dates.length;i+=2){
+      if(item.due&&dates[i]>item.due)break;
+      const date=dates[i],row={kind:'memorization',title:item.title,subject:item.subject||'',seriesId:item.id,itemId:item.id,date,minutes:item.minutes,stage:(i-phase)/2,done:false};
+      if(item.taskId)row.taskId=item.taskId;if(item.due)row.due=item.due;
+      const cap=nextFree.get(date);
+      if(cap>=item.minutes){
+        nextFree.set(date,cap-item.minutes);
+        if(preservesTasks(nextFree)){kept.push(row);continue;}
+        nextFree.set(date,cap);
+      }
+      removed.push({...row,reason:'capacity'});
+    }
+    return {phase,free:nextFree,kept,removed};
+  }
+  for(const item of memory){
+    const phases=(item.phase==='auto'?[0,1]:[item.phase]).filter(p=>p<dates.length&&(!item.due||dates[p]<=item.due));
+    if(!phases.length)throw Error('「'+item.title+'」の暗記開始日を計画期間内（締切・試験日以前）にしてください。');
+    const candidates=phases.map(p=>evaluatePhase(item,p));
+    candidates.sort((a,b)=>b.kept.length-a.kept.length||a.removed.length-b.removed.length||a.phase-b.phase);
+    const result=candidates[0];
+    free=result.free;memoryRows.push(...result.kept);removedMemory.push(...result.removed);
+    memoryPhases.push({id:item.id,title:item.title,phase:result.phase,kept:result.kept.length,removed:result.removed.length});
+  }
+  const tasks=allocateAssignments(jobs,free);
+  const rows=[...tasks.rows,...memoryRows].sort((a,b)=>a.date.localeCompare(b.date)||(a.kind===b.kind?0:a.kind==='assignment'?-1:1));
+  return {start,end,rows,taskShortages:tasks.shortages,removedMemory,memoryPhases,baselineOverages,daily:weeklyTotals({start,capacities,rows,existing})};
+}
+function weeklyTotals({start,capacities,rows,existing=[]}){
+  const {dates}=validateWeeklyCapacity(start,capacities,existing);
+  return dates.map(date=>{
+    let used=existing.filter(e=>e.date===date).reduce((s,e)=>s+e.minutes,0);
+    let planned=0;
+    for(const r of rows.filter(r=>r.date===date)){
+      if(!whole(r.minutes,1,720))throw Error('計画時間が不正です。');
+      planned+=r.minutes;
+    }
+    return {date,capacity:capacities[date],existing:used,planned,remaining:Math.max(0,capacities[date]-used-planned),over:Math.max(0,used+planned-capacities[date])};
+  });
+}
+function validateWeeklyEdits({start,capacities,rows,existing=[]}){
+  const dates=weeklyDates(start,Object.keys(capacities).length);
+  for(const row of rows){
+    parseDate(row.date);
+    if(!dates.includes(row.date)||!titleOf(row.title)||!whole(row.minutes,1,720))throw Error('名称と日付、時間（1〜720分）を確認してください。');
+    if(row.due&&row.date>row.due)throw Error(row.title+' の実施日は締切以前にしてください。');
+  }
+  const daily=weeklyTotals({start,capacities,rows,existing});
+  const over=daily.filter(d=>d.over);
+  return {daily,over};
+}
+
+// Firebase compat SDK adapter. Does not initialize Firebase or access production by itself.
+const safeKey = /^[A-Za-z0-9_-]{1,120}$/;
+const assertKey = (value, name='ID') => {
+  if(typeof value !== 'string' || !safeKey.test(value)) throw new Error(name+' が不正です。');
+  return value;
+};
+const statuses = ['not-started','in-progress','done','submitted'];
+function readRecord(recordId, record) {
+  if(!record?.head || !record.versions || !record.payloads) throw new Error('レコード構造が不正です: '+recordId);
+  const head=record.head;
+  const version=record.versions[head.id];
+  if(!version || version.rev!==head.rev || !record.payloads[version.contentId])throw new Error('リビジョンが不正です: '+recordId);
+  return {...record.payloads[version.contentId], _meta:{id:recordId,rev:head.rev,versionId:head.id,contentId:version.contentId,state:version.state,at:version.at,kind:version.kind}};
+}
+const historyOf=record=>Object.entries(record?.versions||{}).map(([id,v])=>({id,...v})).sort((a,b)=>b.rev-a.rev);
+function buildCommit({record, kind, expectedRev, versionId, uid, timestamp, payload}) {
+  assertKey(versionId,'バージョンID');assertKey(uid,'UID');
+  if(!['create','edit','delete','restore'].includes(kind)) throw new Error('操作が不正です。');
+  const previous=record?readRecord('record',record)._meta:null;
+  if(kind==='create'){
+    if(previous || expectedRev!==0)throw new Error('既に存在するIDです。');
+  }else if(!previous||previous.rev!==expectedRev){
+    throw new Error('別の利用者が変更したか、削除されています。表示を更新してやり直してください。');
+  }
+  if(kind==='restore'&&previous?.state!=='deleted')throw new Error('復元対象がありません。');
+  if(['edit','delete'].includes(kind)&&previous?.state!=='active')throw new Error('削除済みです。');
+  const activeContent=kind==='create'||kind==='edit';
+  if(activeContent&&(!payload||typeof payload!=='object'||Array.isArray(payload)||'_meta' in payload))throw new Error('保存データが不正です。');
+  const rev=expectedRev+1;
+  const version={rev,kind,state:kind==='delete'?'deleted':'active',at:timestamp,by:uid,contentId:activeContent?versionId:previous.contentId};
+  const updates={head:{rev,id:versionId},['versions/'+versionId]:version};
+  if(activeContent)updates['payloads/'+versionId]=structuredClone(payload);
+  return updates;
+}
+
+class CalendarStore {
+  constructor({db,auth,serverTimestamp}){
+    this.db=db;this.auth=auth;this.serverTimestamp=serverTimestamp;
+  }
+  user(){
+    const user=this.auth.currentUser;
+    if(!user||!user.emailVerified)throw new Error('メール確認済みのアカウントでログインしてください。');
+    return user;
+  }
+  async membership(){
+    const uid=this.user().uid;
+    const m=(await this.db.ref('v2/members/'+assertKey(uid)).once('value')).val();
+    if(!m?.active)throw new Error('クラスへの利用登録が必要です。管理者へ確認してください。');
+    assertKey(m.classId,'クラスID');assertKey(m.gradeId,'学年ID');
+    if(!['student','hr','admin'].includes(m.role))throw new Error('権限が不正です。');
+    return m;
+  }
+  paths(m){
+    const c='v2/classes/'+assertKey(m.classId),g='v2/grades/'+assertKey(m.gradeId),u='v2/users/'+assertKey(this.user().uid);
+    return Object.freeze({
+      events:c+'/events',vacations:c+'/vacations',examinations:c+'/examinations',timetable:c+'/timetable',board:c+'/board',examScopes:g+'/examScopes',assets:g+'/assets',personalEvents:u+'/events',plans:u+'/plans',weeklyPlans:u+'/weeklyPlans',progress:u+'/progress',settings:u+'/settings'
+    });
+  }
+  watchRecords(path, listener, onError){
+    const ref=this.db.ref(path);
+    const callback=snap=>{
+      try{
+        const rows=Object.entries(snap.val()||{}).map(([id,r])=>readRecord(id,r));
+        listener(rows);
+      }catch(e){onError?.(e);}
+    };
+    ref.on('value',callback,onError);
+    return ()=>ref.off('value',callback);
+  }
+  async commit(path,{id,kind,expectedRev,payload}){
+    const uid=this.user().uid;
+    if(kind==='create' && id===undefined)id=this.db.ref(path).push().key;
+    assertKey(id);
+    const ref=this.db.ref(path+'/'+id);
+    const current=(await ref.once('value')).val();
+    if(this.user().uid!==uid)throw new Error('ログインユーザーが変更されました。');
+    const versionId=ref.child('versions').push().key;
+    const updates=buildCommit({record:current,kind,expectedRev,versionId,uid,timestamp:this.serverTimestamp,payload});
+    // Atomic multi-location update. Rules check the revision and require a new immutable version.
+    // If another client commits the same expected revision, one update is denied instead of overwriting.
+    try { await ref.update(updates); }
+    catch(error){
+      try{
+        const latest=(await ref.once('value')).val();
+        if((latest?.head?.rev||0)!==expectedRev)throw new Error('同時編集を検出しました。最新の内容を確認してください。');
+      }catch(e){if(e.message.startsWith('同時編集'))throw e;}
+      throw error;
+    }
+    return id;
+  }
+  async getHistory(path,id){
+    const value=(await this.db.ref(path+'/'+assertKey(id)).once('value')).val();
+    return historyOf(value);
+  }
+  async setProgress(path,taskId,status){
+    if(!statuses.includes(status))throw new Error('課題の進捗が不正です。');
+    await this.db.ref(path+'/'+assertKey(taskId)).set({status,updatedAt:this.serverTimestamp});
+  }
+  async setSettings(path,{notificationsEnabled,notificationTime}){
+    if(typeof notificationsEnabled!=='boolean'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(notificationTime))throw new Error('通知設定が不正です。');
+    await this.db.ref(path).set({notificationsEnabled,notificationTime});
+  }
+  async addImage(path,data){
+    if(typeof data!=='string'||data.length>2800000||!/^data:image\/(jpeg|png|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(data))throw new Error('JPEG・PNG・GIF・WebPの2MB以下の画像を選択してください。');
+    const uid=this.user().uid;
+    const ref=this.db.ref(path).push();
+    await ref.set({data,createdAt:this.serverTimestamp,createdBy:uid});
+    return ref.key;
+  }
+}
+
+// Live app uses versioned Realtime Database records, with no demo data.
+const $=id=>document.getElementById(id);
+const elem=(name,text='',cls='')=>{const e=document.createElement(name);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
+let today=todayJST();
+let month=changeMonth(today,0),selected=today;
+const days=['日','月','火','水','木','金','土'];
+let events=[],vacations=[],timetable={},exams=[],taskRows=[];
+const progress=new Map(),plans=[],weeklyRecords=new Map();
+let auth=null,db=null,store=null,member=null,paths=null,sessionUid=null,sessionEpoch=0,connected=false,ready=false,authBusy=false;
+let unsubs=[],records={events:[],personalEvents:[],vacations:[],timetable:[],examinations:[],board:[],examScopes:[],weeklyPlans:[]};
+let platform=null, enrolContext=null;
+const defaultNotifications=()=>({notificationsEnabled:false,notificationTime:'18:00',deadlinePrevious:true,deadlineToday:true,testTomorrow:true,studyToday:true,annual:true,deadlineTodayTime:'07:00',testTime:'20:00',studyTime:'17:00',studyLead:30});
+let notificationSettings=defaultNotifications();
+const fmt=d=>d.slice(5).replace('-','/');
+function showTab(name){for(const item of document.querySelectorAll('main > section'))item.hidden=item.id!==name;for(const b of document.querySelectorAll('.tabs button')){const active=b.dataset.tab===name;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false');}window.scrollTo(0,0);renderMine();if(name==='calendar')scheduleMonthScale();}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function updateSummary(){
+ $('date-label').textContent=fmt(today)+'（'+days[parseDate(today).getUTCDay()]+'）';
+ const next=exams.filter(e=>e.end>=today).sort((a,b)=>a.start.localeCompare(b.start))[0];
+ if(next){const remaining=Math.max(0,Math.round((parseDate(next.start)-parseDate(today))/86400000));$('countdown').textContent=String(remaining);$('exam-label').textContent=next.name+' · '+fmt(next.start)+(remaining===0?'（実施中）':'');}
+ else{$('countdown').textContent='—';$('exam-label').textContent='定期試験の日程は未登録です';}
+ $('today-tasks').textContent=events.filter(e=>e.date===today&&e.tag==='task'&&progress.get(e.id)!=='submitted').length;
+ $('tomorrow-tasks').textContent=events.filter(e=>e.date===addDays(today,1)&&e.tag==='task'&&progress.get(e.id)!=='submitted').length;
+ $('today-plans').textContent=plans.filter(p=>p.date===today&&!p.done).length;renderToday();
+}
+function examForDate(date){
+ return exams.find(e=>e.start<=date&&date<=e.end);
+}
+function makeExamCard(date){
+ const exam=examForDate(date);
+ if(!exam)return null;
+ const el=elem('div','','exam-info');
+ el.append(elem('strong','📝 '+exam.name));
+ const subjects=exam.schedules[date];
+ if(subjects&&Object.values(subjects).some(Boolean)){for(let period=1;period<=3;period++)if(subjects[period])el.append(elem('div',period+'限: '+subjects[period]));}
+ else el.append(elem('div','（時間割未設定）','muted'));
+ return el;
+}
+function makeTimetable(index,cls='timetable-header',title='時間割'){
+ const el=elem('div','',cls);
+ el.append(elem('strong',title));
+ const subjects=timetable[index];
+ if(index===0)el.append(elem('div','休業日'));
+ else if(!subjects||!Object.values(subjects).some(Boolean))el.append(elem('div','（時間割未登録）'));
+ else for(let period=1;period<=6;period++)if(subjects[period])el.append(elem('div',period+'限: '+subjects[period]));
+ return el;
+}
+function makeEventCard(event){
+ const tagClass={task:'tag-default',test:'tag-danger',success:'tag-success',warning:'tag-warning',purple:'tag-purple','legacy-blue':'tag-default','legacy-red':'tag-danger'}[event.tag]||'tag-default';
+ const el=elem('div','','event-item full-event '+tagClass);
+ el.dataset.eventId=event.id;
+ const head=elem('div','','event-header-row'),scope=event.scope==='personal'?'個':event.scope==='grade'?'学':'共';
+ head.append(elem('span','['+scope+':'+(event.time||'')+']','event-time'));
+ const actions=elem('span','','event-actions');
+ const edit=elem('button','改','btn-small btn-edit'),del=elem('button','✕','btn-small btn-danger');
+ edit.type='button';del.type='button';
+ edit.setAttribute('aria-label',event.desc+'の編集');del.setAttribute('aria-label',event.desc+'の削除');
+ if(event.scope==='grade'){
+  edit.onclick=()=>{showTab('scope');startScopeEdit(event.origin);$('scope-form').scrollIntoView({block:'center'});};
+  del.onclick=()=>deleteRecord('examScopes',event.origin,'学年全体の長期課題：'+event.desc);
+ }else{edit.onclick=()=>openEvent(event);del.onclick=()=>deleteRecord(event.scope==='personal'?'personalEvents':'events',event,event.desc);}
+ actions.append(edit,del);head.append(actions);
+ el.append(head,elem('div',event.desc,'event-desc'));if(event.tag.startsWith('legacy-'))el.append(elem('span','旧分類・要確認','pill pill-legacy'));return el;
+}
+function scrollToPanel(id){
+ $(id).scrollIntoView({behavior:'smooth',block:'start'});
+}
+function selectCalendarDate(date){
+ selected=date;
+ for(const cell of document.querySelectorAll('#month-grid .day-cell[data-date]')){
+   const active=cell.dataset.date===selected;
+   cell.classList.toggle('selected',active);
+   cell.querySelector('.day-number')?.setAttribute('aria-pressed',String(active));
+ }
+ renderAgenda();
+ scrollToPanel('weekly-panel');
+}
+function renderMonth(){
+ $('month-title').textContent=month.slice(0,4)+'年 '+Number(month.slice(5,7))+'月';
+ const grid=$('month-grid');grid.replaceChildren();
+ for(const d of days)grid.append(elem('div',d,'day-header'));
+ const shownDays=monthWeeks(month).flat().filter(d=>d.slice(0,7)===month.slice(0,7));
+ for(let i=0;i<7;i++){
+   const regular=shownDays.some(d=>parseDate(d).getUTCDay()===i&&!examForDate(d)&&!vacations.some(v=>v.start<=d&&d<=v.end));
+   if(regular)grid.append(makeTimetable(i));else {const box=elem('div','','timetable-header');box.append(elem('strong','時間割'),elem('div','試験・休業期間'));grid.append(box);}
+ }
+ for(const row of vacationSegments(month,vacations)){
+   // A separate week row ensures every cell expands to match the busiest day.
+   // Vacation bars get their own lane, never hiding the weekday timetable.
+   if(row.bars.length){
+     const lanes=elem('div','','vacation-lanes');
+     for(const bar of row.bars){
+       const el=elem('div',(bar.continuesBefore?'← ':'↔ ')+bar.name+(bar.continuesAfter?' →':' ↔'),'vacation-banner');
+       el.style.gridColumn=bar.columnStart+' / '+bar.columnEnd;el.style.gridRow=String(bar.lane+1);lanes.append(el);
+     }
+     grid.append(lanes);
+   }
+   const week=elem('div','','month-week');
+   for(const date of row.days){
+     const inside=date.slice(0,7)===month.slice(0,7),cell=elem('div','','day-cell'+(!inside?' empty-cell':date===selected?' selected':''));
+     if(!inside){cell.setAttribute('aria-hidden','true');week.append(cell);continue;}
+     cell.dataset.date=date;
+     const number=elem('button',String(Number(date.slice(-2))),'day-number'+(date===today?' today':''));
+     number.type='button';number.setAttribute('aria-label',date+'の週間予定を表示');number.setAttribute('aria-pressed',String(date===selected));
+     number.onclick=()=>selectCalendarDate(date);
+     cell.append(number);
+     const exam=makeExamCard(date);if(exam)cell.append(exam);
+     for(const ev of events.filter(e=>e.date===date))cell.append(makeEventCard(ev));
+     week.append(cell);
+   }
+   grid.append(week);
+ }
+ scheduleMonthScale();
+}
+function renderAgenda(){
+ const start=weekStart(selected),end=addDays(start,6);
+ $('week-label').textContent=start.slice(0,4)+'年 '+fmt(start)+' 〜 '+(start.slice(0,4)!==end.slice(0,4)?end.slice(0,4)+'年 ':'')+fmt(end);
+ const target=$('agenda');target.replaceChildren();
+ const query=$('search').value.trim().toLowerCase(),subject=$('subject-filter').value;
+ for(let i=0;i<7;i++){
+   const date=addDays(start,i),wrap=elem('div','','agday'+(date===today?' today':'')),label=elem('div','','agdate');
+   label.append(elem('strong',String(Number(date.slice(-2)))),elem('span',fmt(date)+' '+days[i]+'曜'));wrap.append(label);
+   const content=elem('div');
+   const exam=makeExamCard(date);
+   const dayVacations=vacations.filter(v=>v.start<=date&&v.end>=date);
+   if(exam)content.append(exam);
+   for(const v of dayVacations)content.append(elem('div','↔ '+v.name,'schedule vacation-only'));
+   // A special day never displays the ordinary timetable.
+   if(!exam&&!dayVacations.length)content.append(makeTimetable(i,'schedule','時間割'));
+   const matching=events.filter(e=>e.date===date&&(!subject||e.subject===subject)&&(!query||(e.desc+' '+e.subject+' '+(e.time||'')).toLowerCase().includes(query)));
+   if(matching.length)for(const e of matching)content.append(makeEventCard(e));
+   else content.append(elem('p',query||subject?'条件に一致する予定はありません。':'登録されている予定はありません。','muted'));
+   wrap.append(content);target.append(wrap);
+ }
+}
+function renderCalendar(){renderMonth();renderAgenda();updateSummary();}
+function revealDate(date){
+ if($('monthly-panel').classList.contains('fit-mode'))return;
+ const panel=$('month-scroll'),cell=document.querySelector('#month-grid .day-cell[data-date="'+date+'"]');
+ if(!cell)return;
+ const left=cell.getBoundingClientRect().left-panel.getBoundingClientRect().left;
+ if(left<0||left+cell.clientWidth>panel.clientWidth)panel.scrollLeft+=left-(panel.clientWidth-cell.clientWidth)/2;
+}
+function moveMonth(delta){
+ month=changeMonth(month,delta);selected=month;renderCalendar();$('month-scroll').scrollLeft=0;
+}
+function moveWeek(delta){
+ const current=addDays(selected,delta*7);
+ selected=current;month=changeMonth(selected,0);renderCalendar();scrollToPanel('weekly-panel');
+}
+$('prev').onclick=()=>moveMonth(-1);
+$('next').onclick=()=>moveMonth(1);
+$('today').onclick=()=>{selected=today;month=changeMonth(today,0);renderCalendar();revealDate(today);};
+$('prev-week').onclick=()=>moveWeek(-1);
+$('next-week').onclick=()=>moveWeek(1);
+$('current-week').onclick=()=>{selected=today;month=changeMonth(today,0);renderCalendar();scrollToPanel('weekly-panel');};
+$('jump-week').onclick=()=>scrollToPanel('weekly-panel');
+$('jump-month').onclick=()=>{scrollToPanel('monthly-panel');revealDate(selected);};
+$('search').oninput=renderAgenda;$('subject-filter').onchange=renderAgenda;
+
+const options=[['not-started','未着手'],['in-progress','取り組み中'],['done','完了・未提出'],['submitted','提出済み']];
+const plannerStates=new Map();
+let plannerStart=today, state, serial=0;
+const newId=()=> 'study-'+Date.now().toString(36)+'-'+(++serial).toString(36);
+const fullDate=d=>fmt(d)+'（'+days[parseDate(d).getUTCDay()]+'）';
+function phaseDate(start,phase){
+ if(phase==='auto'||phase===undefined)return '';
+ const offset=Number(phase);
+ return whole(offset,0,59)?addDays(start,offset):'';
+}
+function datePhase(start,date,end){
+ if(!date)return 'auto';
+ const offset=(parseDate(date)-parseDate(start))/86400000;
+ if(!whole(offset,0,59)||date>end)throw Error('暗記開始日を期間内（締切・試験日以前）にしてください。');
+ return offset;
+}
+const phaseLabel=(p,start=state.start)=>p==='auto'?'自動調整':fullDate(phaseDate(start,p))+'から';
+function stateFor(start){
+ if(!plannerStates.has(start)){
+   const s={start,span:7,recalls:new Map(),step:'items',kind:'assignment',selected:new Map(),manual:[],memory:[],capacities:{},draft:null,result:null,dirty:false,mode:'generated',expanded:new Set(),expectedRev:weeklyRecords.get(start)?._meta.rev||0,pending:false};
+   const saved=weeklyRecords.get(start);if(saved&&saved._meta.state==='active')hydrateWeekInputs(s,saved);
+   plannerStates.set(start,s);
+ }
+ return plannerStates.get(start);
+}
+function hydrateWeekInputs(s,saved){
+ s.span=whole(saved.span,1,60)?saved.span:7;s.recalls=new Map(Object.entries(saved.recalls||{}).map(([id,r])=>[id,{...r}]));
+ s.savedCapacities=Object.fromEntries(weeklyDates(s.start,s.span).map((date,i)=>[date,saved.capacities?.['d'+i]??0]));
+ s.capacities=Object.fromEntries(Object.entries(s.savedCapacities).map(([date,n])=>[date,String(n)]));
+ s.selected=new Map(Object.entries(saved.selected||{}).map(([id,n])=>[id,String(n)]));
+ s.manual=Object.entries(saved.manual||{}).map(([id,v])=>({id,...v}));
+ s.memory=Object.entries(saved.memory||{}).map(([id,v])=>({id,...v,phase:v.phase==='auto'?'auto':Number(v.phase)}));
+}
+function getCurrentPlans(s=state){return plans.filter(p=>p.group===s.start);}
+function otherPlans(s=state){return plans.filter(p=>p.group!==s.start);}
+function switchWeek(start,step){
+ parseDate(start);
+ plannerStart=start;state=stateFor(start);$('draft-days').replaceChildren();
+ resetEntryEdit('manual');resetEntryEdit('memory');
+ $('planner-start').value=start;
+ syncSpan(true);
+ for(const id of ['manual-title','manual-minutes','memory-title','edit-add-title','edit-add-minutes'])$(id).value='';
+ $('memory-minutes').value=15;$('memory-phase').value='';
+ clearStatus('planner-status');clearStatus('edit-status');
+ renderInputs();renderCapacity();selectKind(state.kind);selectStep(step||state.step);
+}
+function showStatus(id,text,kind='banner'){
+ const el=$(id);el.className=kind;el.textContent=text;el.hidden=!text;
+}
+function clearStatus(id){showStatus(id,'');}
+function markDirty(){
+ if(state.draft!==null)state.dirty=true;
+ updateItemCount();
+}
+function updateItemCount(){
+ const count=state.selected.size+state.manual.length;
+ $('study-item-count').textContent='課題 '+count+'件 / 暗記 '+(state.memory.length+state.recalls.size)+'件';
+}
+function selectKind(kind){
+ state.kind=kind;
+ for(const b of document.querySelectorAll('[data-kind]')){
+   const sel=b.dataset.kind===kind;b.classList.toggle('active',sel);b.setAttribute('aria-pressed',String(sel));
+ }
+ $('kind-assignment').hidden=kind!=='assignment';$('kind-memorization').hidden=kind!=='memorization';
+}
+function selectStep(step,clear=true){
+ state.step=step;
+ if(clear)clearStatus('planner-status');
+ for(const b of document.querySelectorAll('[data-step]')){
+   const sel=b.dataset.step===step;b.classList.toggle('active',sel);b.setAttribute('aria-pressed',String(sel));
+ }
+ for(const s of ['items','capacity','result'])$('step-'+s).hidden=s!==step;
+ if(step==='capacity')renderCapacity();
+ if(step==='result')renderResult();
+}
+function syncSpan(reset=false){
+ const {start,span}=state,end=addDays(start,span-1);
+ $('planner-days').value=[7,14,21,30,60].includes(span)?String(span):'';
+ $('planner-end').min=start;$('planner-end').max=addDays(start,59);$('planner-end').value=end;
+ $('planner-range').textContent=fullDate(start)+' 〜 '+fullDate(end)+'（'+span+'日）';
+ $('memory-phase').min=start;$('memory-phase').max=end;
+ for(const id of ['manual-due','edit-add-date']){
+  const e=$(id);e.min=start;e.max=end;if(reset||!e.value||!e.checkValidity())e.value=id==='manual-due'?end:start;
+ }
+}
+function resizePlan(span){
+ const s=state;if(!s||s.pending)return;
+ try{
+  weeklyDates(s.start,span);if(span===s.span)return;
+  const end=addDays(s.start,span-1);
+  if(s.manual.some(x=>x.due>end))throw Error('新しい期間を超える手入力課題の締切を先に修正してください。');
+  if(s.memory.some(x=>x.phase!=='auto'&&Number(x.phase)>=span))throw Error('新しい期間を超える暗記開始日を先に修正してください。');
+  const keep=new Set(weeklyTasks(events,s.start,span).map(x=>x.id));
+  const remove=[...s.selected.keys(),...s.recalls.keys()].filter(k=>!keep.has(k));
+  if((s.draft||remove.length)&&!confirm('下書きと期間外の選択を解除します。保存済みの計画は保存し直すまで変わりません。'))return;
+  remove.forEach(k=>{s.selected.delete(k);s.recalls.delete(k);});
+  s.span=span;s.draft=null;s.result=null;s.mode='generated';s.dirty=false;s.editCapacities=null;
+  renderInputs();renderCapacity();selectStep('items');$('manual-due').value=end;
+ }catch(e){showStatus('planner-status',e.message);}finally{syncSpan();}
+}
+$('planner-days').onchange=e=>{if(e.target.value)resizePlan(Number(e.target.value));else $('planner-end').focus();};
+$('planner-end').onchange=e=>{try{resizePlan(1+(parseDate(e.target.value)-parseDate(state.start))/86400000);}catch{syncSpan();}};
+function shortTitle(s){return s.length<=200?s:s.slice(0,199).replace(/[\uD800-\uDBFF]$/,'')+'…';}
+function selectWith(values,selected){
+ const sel=elem('select');for(const [v,name] of values){const o=elem('option',name);o.value=v;sel.append(o);}sel.value=selected;return sel;
+}
+function field(caption,input){const label=elem('label',caption);label.append(input);return label;}
+function renderInputs(){
+ const wrap=$('calendar-task-choices');wrap.replaceChildren();
+ const tasks=weeklyTasks(events,state.start,state.span);
+ if(!tasks.length)wrap.append(elem('p','期間内に課題・テストがありません。下から手入力できます。','empty'));
+ for(const t of tasks){
+  const box=elem('div','','live-card'),head=elem('div','','card-head'),a=state.selected.has(t.id),m=state.recalls.get(t.id);
+  head.append(elem('strong',t.desc),elem('span',(t.tag==='test'?'テスト':t.scope==='grade'?'長期課題':'課題')+' · '+fullDate(t.date),'pill '+t.tag));
+  const mode=selectWith([['','選択しない'],['task','課題型'],['memo','暗記型'],['both','課題＋暗記']],a?(m?'both':'task'):(m?'memo':''));
+  mode.setAttribute('aria-label',t.desc+'の学習方法');
+  const fields=elem('div','','fields'),minutes=elem('input'),memory=elem('input');
+  for(const input of [minutes,memory]){input.type='number';input.min=1;input.inputMode='numeric';}
+  minutes.max=5040;minutes.value=state.selected.get(t.id)??'';minutes.placeholder='例：90';
+  memory.max=720;memory.value=m?.minutes??15;
+  const phase=elem('input');phase.type='date';phase.min=state.start;phase.max=t.date;
+  phase.value=phaseDate(state.start,m?.phase??'auto');
+  phase.setAttribute('aria-label',t.desc+'の暗記開始日（空欄は自動）');
+  const one=field('課題の合計（分）',minutes),two=field('暗記1回（分）',memory),three=field('暗記開始日（空欄＝自動）',phase);
+  fields.append(field('学習方法',mode),one,two,three);box.append(head,fields);
+  function set(change){
+   const task=['both','task'].includes(mode.value),memo=['both','memo'].includes(mode.value);
+   one.hidden=!task;two.hidden=three.hidden=!memo;
+   if(!change)return;
+   if(task)state.selected.set(t.id,minutes.value);else state.selected.delete(t.id);
+   if(memo){
+    try{state.recalls.set(t.id,{minutes:memory.value,phase:String(datePhase(state.start,phase.value,t.date))});clearStatus('planner-status');}
+    catch(e){phase.value=phaseDate(state.start,state.recalls.get(t.id)?.phase??'auto');showStatus('planner-status',e.message);if(!state.recalls.has(t.id))state.recalls.set(t.id,{minutes:memory.value,phase:'auto'});}
+   }else state.recalls.delete(t.id);
+   markDirty();
+  }
+  mode.onchange=phase.onchange=minutes.oninput=memory.oninput=()=>set(true);
+  set(false);if(t.desc.length>200)box.append(elem('small','計画名は先頭199文字まで表示します。','muted'));wrap.append(box);
+ }
+ renderEntryLists();updateItemCount();
+}
+function recallInputs(){
+ const list=weeklyTasks(events,state.start,state.span);
+ return [...state.recalls].map(([id,r])=>{
+  const t=list.find(x=>x.id===id);
+  if(!t||!whole(Number(r.minutes),1,720))throw Error('対象と暗記時間（1〜720分）を確認してください。');
+  return {id:'recall-'+id,taskId:id,title:shortTitle(t.desc),due:t.date,subject:t.subject||'',minutes:Number(r.minutes),phase:r.phase==='auto'?'auto':Number(r.phase)};
+ });
+}
+
+function renderEntryLists(){
+ for(const [items,id] of [[state.manual,'manual-list'],[state.memory,'memory-list']]){
+   const list=$(id);list.replaceChildren();
+   if(!items.length){list.append(elem('p','追加済みの項目はありません。','muted'));continue;}
+   list.append(elem('h4','追加済み（'+items.length+'件）'));
+   for(const item of items){
+     const box=elem('div','','manual-entry'),txt=elem('div','','entry-label');
+     txt.append(elem('strong',item.title),elem('p',item.minutes+'分'+(item.due?' · 締切 '+fullDate(item.due):'／回 · '+phaseLabel(item.phase)),'muted'));
+     const buttons=elem('div','','saved-actions');
+     const edit=elem('button','編集','secondary'),del=elem('button','削除','danger');
+     edit.onclick=()=>{
+       // Return the original item to the form; it is removed only after successful replacement.
+       if(item.due){$('manual-title').value=item.title;$('manual-minutes').value=item.minutes;$('manual-due').value=item.due;$('add-manual').dataset.editing=item.id;$('add-manual').textContent='課題の変更を保存';$('manual-title').focus();}
+       else{$('memory-title').value=item.title;$('memory-minutes').value=item.minutes;$('memory-phase').value=phaseDate(state.start,item.phase);$('add-memory').dataset.editing=item.id;$('add-memory').textContent='暗記の変更を保存';$('memory-title').focus();}
+     };
+     del.onclick=()=>{const n=items.indexOf(item);if(n>=0)items.splice(n,1);resetEntryEdit(item.due?'manual':'memory',item.id);markDirty();renderEntryLists();updateItemCount();};
+     buttons.append(edit,del);box.append(txt,buttons);list.append(box);
+   }
+ }
+}
+function resetEntryEdit(kind,id){
+ const button=$('add-'+kind);
+ if(!id||button.dataset.editing===id){delete button.dataset.editing;button.textContent=kind==='manual'?'課題を追加':'暗記を追加';}
+}
+function addManual(){
+ try{
+   const title=$('manual-title').value.trim(),minutes=Number($('manual-minutes').value),due=$('manual-due').value;
+   parseDate(due);
+   if(!title||title.length>200||!Number.isInteger(minutes)||minutes<1||minutes>5040||due<state.start||due>addDays(state.start,state.span-1))throw Error('課題名、所要時間（1〜5040分）、期間内の締切日を入力してください。');
+   const editId=$('add-manual').dataset.editing;
+   const index=state.manual.findIndex(x=>x.id===editId);
+   const item={id:editId||newId(),title,minutes,due};
+   if(index>=0)state.manual[index]=item;else state.manual.push(item);
+   resetEntryEdit('manual');$('manual-title').value='';$('manual-minutes').value='';markDirty();renderEntryLists();clearStatus('planner-status');
+ }catch(e){showStatus('planner-status',e.message);}
+}
+function addMemory(){
+ try{
+   const title=$('memory-title').value.trim(),minutes=Number($('memory-minutes').value),phase=datePhase(state.start,$('memory-phase').value,addDays(state.start,state.span-1));
+   if(!title||title.length>200||!Number.isInteger(minutes)||minutes<1||minutes>720)throw Error('暗記する名称と1回の所要時間（1〜720分）を入力してください。');
+   const editId=$('add-memory').dataset.editing,index=state.memory.findIndex(x=>x.id===editId),item={id:editId||newId(),title,minutes,phase};
+   if(index>=0)state.memory[index]=item;else state.memory.push(item);
+   resetEntryEdit('memory');$('memory-title').value='';$('memory-phase').value='';markDirty();renderEntryLists();clearStatus('planner-status');
+ }catch(e){showStatus('planner-status',e.message);}
+}
+function renderCapacity(){
+ const wrap=$('capacity-days');wrap.replaceChildren();
+ for(const date of weeklyDates(state.start,state.span)){
+   const el=elem('div','','capacity-day'),label=elem('label',fullDate(date)),input=elem('input');
+   input.type='number';input.min=0;input.max=720;input.step=1;input.placeholder='0';
+   input.setAttribute('aria-label',fullDate(date)+' 勉強可能時間（分）');
+   input.value=state.capacities[date]??'';
+   input.oninput=()=>{state.capacities[date]=input.value;markDirty();updateCapacitySummary();};
+   const span=elem('small','分');el.append(label,input,span);wrap.append(el);
+ }
+ updateCapacitySummary();
+}
+function updateCapacitySummary(){
+ let total=0,filled=0;
+ for(const d of weeklyDates(state.start,state.span)){
+   const raw=state.capacities[d],n=Number(raw);
+   if(raw!==undefined&&raw!==''&&Number.isInteger(n)&&n>=0&&n<=720){total+=n;filled++;}
+ }
+ $('capacity-summary').textContent='入力済み '+filled+' / '+state.span+'日 · 合計 '+total+'分（'+Math.floor(total/60)+'時間'+total%60+'分）';
+}
+function numericCapacities(){
+ return Object.fromEntries(weeklyDates(state.start,state.span).map(date=>{
+   const raw=state.capacities[date],n=Number(raw);
+   if(raw===undefined||raw===''||!Number.isInteger(n)||n<0||n>720)throw Error(fullDate(date)+' の勉強可能時間を0〜720分の整数で入力してください。');
+   return [date,n];
+ }));
+}
+function assignmentInputs(){
+ const offered=new Set(weeklyTasks(events,state.start,state.span).map(t=>t.id));
+ if([...state.selected.keys()].some(id=>!offered.has(id)))throw Error('選択済みの課題が変更または削除されました。最新の課題一覧を確認して選択し直してください。');
+ return [...weeklyTasks(events,state.start,state.span).filter(t=>state.selected.has(t.id)).map(t=>{
+   const raw=state.selected.get(t.id),minutes=Number(raw);
+   if(raw===''||!Number.isInteger(minutes)||minutes<1||minutes>5040)throw Error('「'+t.desc+'」の所要時間を入力してください。');
+   return {id:'calendar-'+t.id,taskId:t.id,title:shortTitle(t.desc),due:t.date,minutes,subject:t.subject||''};
+ }),...state.manual];
+}
+function generatePlan(){
+ clearStatus('planner-status');clearStatus('edit-status');
+ let assignments;
+ try{
+   if($('manual-title').value.trim()||$('manual-minutes').value||$('add-manual').dataset.editing){selectStep('items',false);selectKind('assignment');throw Error('入力中の課題があります。「課題を追加」または「課題の変更を保存」を押してください。');}
+   if($('memory-title').value.trim()||$('add-memory').dataset.editing){selectStep('items',false);selectKind('memorization');throw Error('入力中の暗記があります。「暗記を追加」または「暗記の変更を保存」を押してください。');}
+   assignments=assignmentInputs();
+   if(!assignments.length&&!state.memory.length&&!state.recalls.size)throw Error('課題または暗記を1件以上登録してください。');
+ }catch(e){selectStep('items',false);showStatus('planner-status',e.message);return;}
+ try{
+   const capacities=numericCapacities();
+   const result=createWeeklyPlan({start:state.start,capacities,assignments,memorization:[...state.memory,...recallInputs()],existing:otherPlans()});
+   state.result=result;state.draft=result.rows.map(row=>({...row,id:newId(),group:state.start}));state.dirty=false;state.mode='generated';state.expanded=new Set();
+   state.editCapacities=capacities;
+   selectStep('result');
+ }catch(e){
+   selectStep('capacity',false);showStatus('planner-status',e.message);
+ }
+}
+function addListMessage(target,title,items,kind){
+ const box=elem('div','',kind);box.append(elem('strong',title));
+ if(items.length){const ul=elem('ul');for(const item of items)ul.append(elem('li',item));box.append(ul);}
+ target.append(box);
+}
+function currentEditCheck(){
+ if(!state.draft||!state.editCapacities)return null;
+ return validateWeeklyEdits({start:state.start,capacities:state.editCapacities,rows:state.draft,existing:otherPlans()});
+}
+function renderStudyTimeTable(target, daily, label = '') {
+ const box = elem('details');
+ box.style.cssText = 'margin:10px 0;padding:8px;border:1px solid #dbe3ed;border-radius:8px;';
+
+ const summary = elem('summary',
+   '勉強時間の配分一覧' + (label ? '（' + label + '）' : '')
+ );
+ summary.style.cssText = 'font-weight:600;cursor:pointer;';
+ box.append(summary);
+
+ const wrap = elem('div');
+ wrap.style.cssText = 'overflow-x:auto;margin-top:8px;';
+
+ const table = elem('table');
+ table.style.cssText = 'width:100%;border-collapse:collapse;font-size:12px;';
+
+ function addRow(values, header = false, over = false) {
+   const tr = elem('tr');
+
+   values.forEach((value, i) => {
+     const cell = elem(header ? 'th' : 'td', String(value));
+
+     cell.style.cssText =
+       'padding:6px 4px;border-bottom:1px solid #dbe3ed;white-space:nowrap;' +
+       'text-align:' + (i === 0 ? 'left' : 'right') + ';';
+
+     if (header) cell.style.fontWeight = 'bold';
+
+     if (over && i === 3) {
+       cell.style.color = '#dc2626';
+       cell.style.fontWeight = 'bold';
+     }
+
+     tr.append(cell);
+   });
+
+   table.append(tr);
+ }
+
+ addRow(['日付', '可能', '計画', '残り'], true);
+
+ let totalCapacity = 0;
+ let totalPlanned = 0;
+
+ for (const d of daily) {
+   const capacity = Number(d.capacity || 0);
+   const planned = Number(d.planned || 0) + Number(d.existing || 0);
+   const remaining = capacity - planned;
+
+   totalCapacity += capacity;
+   totalPlanned += planned;
+
+   addRow([
+     fullDate(d.date),
+     capacity + '分',
+     planned + '分',
+     remaining + '分'
+   ], false, remaining < 0);
+ }
+
+ const totalRemaining = totalCapacity - totalPlanned;
+
+ addRow([
+   '合計',
+   totalCapacity + '分',
+   totalPlanned + '分',
+   totalRemaining + '分'
+ ], true, totalRemaining < 0);
+
+ wrap.append(table);
+ box.append(wrap);
+ target.append(box);
+}
+function renderSummary(){
+ if(state.draft){
+  const mode=$('draft-order').value,groups=new Map(planGroups(state.draft,mode));
+  for(const fold of $('draft-days').querySelectorAll('.plan-fold:not(.plan-week)')){
+   const rows=groups.get(fold.dataset.foldKey),small=fold.querySelector('summary small');
+   if(rows&&small)small.textContent='合計 '+rows.reduce((sum,r)=>sum+r.minutes,0)+'分 · '+rows.length+'件'+(mode==='task'?' · '+(rows[0].kind==='memorization'?'暗記':'課題'):'');
+  }
+ }
+ const target=$('result-summary');target.replaceChildren();
+ if(state.draft===null){
+   target.append(elem('p','まだ下書きがありません。学習内容と期間内の勉強可能時間を入力してください。','notice'));
+   const create=elem('button','勉強計画を作成');create.onclick=generatePlan;target.append(create);return;
+ }
+ if(state.dirty)addListMessage(target,'学習内容または可能時間が変更されています。入力から再作成してください。',[],'banner');
+ const conflict=(weeklyRecords.get(state.start)?._meta.rev||0)!==state.expectedRev;
+ if(conflict&&!state.pending)addListMessage(target,'別の端末でこの期間の計画が更新されています。保存済み計画の編集から最新版を確認してください。',[],'banner');
+ try{
+   const check=currentEditCheck();
+   const daily=check.daily;
+   renderStudyTimeTable(target, daily);
+   if(state.result?.removedMemory.length){
+     addListMessage(target,'勉強計画がオーバーしています。次の暗記を削除して、課題を優先した勉強計画を作成しました（自動作成時）。',state.result.removedMemory.map(r=>fullDate(r.date)+' の「'+r.title+'」（'+r.minutes+'分）の暗記を削除'),'banner');
+   }
+   if(state.result?.taskShortages.length){
+     addListMessage(target,'暗記を調整しても、締切までに必要な課題の時間が足りません。',state.result.taskShortages.map(r=>'「'+r.title+'」：締切 '+fullDate(r.due)+' までに '+r.minutes+'分不足'),'banner');
+   }
+   if(state.result?.memoryPhases.length){
+     addListMessage(target,'暗記の日程（1日おき・自動作成時）',state.result.memoryPhases.map(r=>r.title+'：'+phaseLabel(r.phase,state.start)+'、'+r.kept+'回を配置'+(r.removed?'（'+r.removed+'回省略）':'')),'notice');
+   }
+   if(check.over.length)addListMessage(target,'時間が超過しています。保存前に編集してください。',check.over.map(r=>fullDate(r.date)+'：'+r.over+'分超過'),'banner');
+   if(getCurrentPlans().length)target.append(elem('p','保存すると、開始日 '+fullDate(state.start)+' の保存済み計画を更新します。別の開始日の計画は変更しません。','muted'));
+   $('save-plan').disabled=$('save-plan-top').disabled=state.dirty||state.pending||conflict||check.over.length>0;
+ }catch(e){
+   addListMessage(target,e.message,[],'banner');$('save-plan').disabled=$('save-plan-top').disabled=true;
+ }
+}
+function localToday(){return todayJST();}
+function mondayOf(date){return addDays(date,-((parseDate(date).getUTCDay()+6)%7));}
+function appendPlanFold(target,fold,key,rows,mode,opened,weeks,editing=false){
+ if(mode!=='date'){target.append(fold);return;}
+ const week=mondayOf(key),weekKey='week:'+week;
+ if(!weeks.has(week)){
+   const d=elem('details','','plan-fold plan-week');d.dataset.foldKey=weekKey;
+   d.open=opened?opened.has(weekKey):week===mondayOf(localToday());
+   const caption=elem('summary',week.replaceAll('-','/')+' 〜 '+addDays(week,6).replaceAll('-','/'));
+   const body=elem('div','','plan-fold-body');d.append(caption,body);target.append(d);weeks.set(week,{d,body});
+ }
+ const {d,body}=weeks.get(week);if(editing)d.open=true;
+ body.append(fold);
+}
+function planGroups(rows,mode){
+ const groups=new Map();
+ const sorted=[...rows].sort((a,b)=>a.date.localeCompare(b.date)||(a.startTime||'').localeCompare(b.startTime||'')||a.title.localeCompare(b.title,'ja'));
+ for(const r of sorted){const key=mode==='task'?JSON.stringify([r.title,r.kind,r.taskId||r.seriesId||'']):r.date;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+ return [...groups].sort((a,b)=>mode==='task'?a[1][0].title.localeCompare(b[1][0].title,'ja'):a[0].localeCompare(b[0]));
+}
+function planFold(key,rows,mode,open){
+ const d=elem('details','','plan-fold');d.dataset.foldKey=key;d.open=open;
+ const summary=elem('summary',mode==='task'?rows[0].title:fullDate(key));
+ summary.append(elem('small','合計 '+rows.reduce((n,r)=>n+r.minutes,0)+'分 · '+rows.length+'件'+(mode==='task'?' · '+(rows[0].kind==='memorization'?'暗記':'課題'):'')));
+ const body=elem('div','','plan-fold-body');d.append(summary,body);return [d,body];
+}
+function foldSnapshot(target,mode){return target.dataset.foldMode===mode&&target.querySelector('.plan-fold')?new Set([...target.querySelectorAll('.plan-fold[open]')].map(d=>d.dataset.foldKey)):null;}
+function foldTools(tools,target){
+ tools.querySelectorAll('button').forEach(b=>b.remove());
+ for(const [label,open] of [['すべて開く',true],['すべて閉じる',false]]){const b=elem('button',label,'secondary');b.type='button';b.onclick=()=>target.querySelectorAll('.plan-fold').forEach(d=>d.open=open);tools.append(b);}
+}
+function planChildText(r,mode){return (mode==='task'?fullDate(r.date):r.title)+' · '+(r.startTime?r.startTime+'開始 · ':'')+r.minutes+'分';}
+function renderDraftRows(){
+ const target=$('draft-days'),mode=$('draft-order').value,opened=foldSnapshot(target,mode);target.replaceChildren();target.dataset.foldMode=mode;foldTools($('draft-fold-tools'),target);
+ $('draft-fold-tools').hidden=state.draft===null;if(state.draft===null){$('draft-controls').hidden=true;$('draft-top-actions').hidden=true;return;}
+ $('draft-controls').hidden=false;$('draft-top-actions').hidden=false;
+ $('expand-all').textContent=state.expanded.size?'編集欄を閉じる':'すべて編集';
+ const weeks=new Map();
+ for(const [key,rows] of planGroups(state.draft,mode)){
+   const editing=rows.some(r=>state.expanded.has(r.id));
+   const [fold,day]=planFold(key,rows,mode,editing||(opened?opened.has(key):mode==='date'&&key===localToday()));
+   for(const row of rows){
+     const kindClass=row.kind==='memorization'?'memory':'assignment';
+     if(!state.expanded.has(row.id)){
+       const compact=elem('div','','plan-child'+(row.done?' is-done':''));compact.dataset.rowId=row.id;
+       const desc=elem('span',planChildText(row,mode));
+       const actions=elem('div','','draft-compact-actions'),edit=elem('button','編集','secondary');
+       edit.setAttribute('aria-label',row.title+'を編集');edit.onclick=()=>{state.expanded.add(row.id);renderDraftRows();const field=document.querySelector('[data-row-id="'+row.id+'"] input[type=text]');field?.focus({preventScroll:true});};
+       actions.append(edit);compact.append(desc,actions);day.append(compact);continue;
+     }
+     const line=elem('div','','draft-edit-row '+kindClass);line.dataset.rowId=row.id;
+     const first=elem('div','','draft-title-wrap');first.append(elem('span',row.kind==='memorization'?'暗記':'課題','kind-label'));
+     const titleLabel=elem('label','名称'),title=elem('input');
+     title.type='text';title.maxLength=200;title.value=row.title;title.setAttribute('aria-label',row.title+' 名称');
+     title.oninput=()=>{row.title=title.value;clearStatus('edit-status');renderSummary();};titleLabel.append(title);first.append(titleLabel);
+     if(row.due)first.append(elem('span','締切 '+fullDate(row.due),'due-label'));
+     const dateLabel=elem('label','実施日'),dateInput=elem('input');
+     dateInput.type='date';dateInput.value=row.date;dateInput.min=state.start;dateInput.max=row.due||addDays(state.start,state.span-1);dateInput.setAttribute('aria-label',row.title+' 実施日');
+     dateInput.onchange=()=>{
+       if(!dateInput.value||!dateInput.checkValidity()){dateInput.value=row.date;showStatus('edit-status','実施日は期間内かつ課題の締切以前にしてください。');return;}
+       row.date=dateInput.value;clearStatus('edit-status');renderDraftRows();renderSummary();
+     };dateLabel.append(dateInput);
+     const timeLabel=elem('label','時間（分）'),minutes=elem('input');
+     minutes.type='number';minutes.min=1;minutes.max=720;minutes.value=row.minutes;minutes.setAttribute('aria-label',row.title+' 時間（分）');
+     minutes.oninput=()=>{row.minutes=Number(minutes.value);clearStatus('edit-status');renderSummary();};timeLabel.append(minutes);
+     const del=elem('button','削除','danger');del.setAttribute('aria-label',row.title+'を計画から削除');del.onclick=()=>{state.draft=state.draft.filter(r=>r.id!==row.id);state.expanded.delete(row.id);renderDraftRows();renderSummary();};
+     const close=elem('button','閉じる','secondary');close.onclick=()=>{state.expanded.delete(row.id);renderDraftRows();renderSummary();};
+     const actions=elem('div','','draft-button-group');actions.append(close,del);
+     const startLabel=elem('label','開始時刻（任意・通知用）','study-start-label'),startInput=elem('input');
+     startInput.type='time';startInput.value=row.startTime||'';startInput.setAttribute('aria-label',row.title+' 開始時刻');startInput.onchange=()=>{if(startInput.value)row.startTime=startInput.value;else delete row.startTime;clearStatus('edit-status');renderSummary();};startLabel.append(startInput);
+     line.append(first,dateLabel,timeLabel,actions,startLabel);day.append(line);
+   }
+   appendPlanFold(target,fold,key,rows,mode,opened,weeks,editing);
+ }
+ if(!state.draft.length)target.append(elem('p','計画なし','muted'));
+}
+$('draft-order').onchange=renderDraftRows;
+function renderResult(){renderDraftRows();renderSummary();}
+function addDraftRow(){
+ try{
+   const title=$('edit-add-title').value.trim(),kind=$('edit-add-kind').value,date=$('edit-add-date').value,minutes=Number($('edit-add-minutes').value);
+   if(!state.draft||!title||!weeklyDates(state.start,state.span).includes(date)||!Number.isInteger(minutes)||minutes<1||minutes>720)throw Error('名称・実施日・時間を確認してください。');
+   state.draft.push({id:newId(),group:state.start,itemId:newId(),title,kind,date,minutes,done:false});
+   $('edit-add-title').value='';$('edit-add-minutes').value='';clearStatus('edit-status');renderResult();
+ }catch(e){showStatus('edit-status',e.message);}
+}
+function weekPayload(s){
+ const capacities=Object.fromEntries(weeklyDates(s.start,s.span).map((d,i)=>['d'+i,s.editCapacities[d]]));
+ const rows={};
+ for(const r of s.draft){
+   const row={title:r.title.trim(),kind:r.kind,date:r.date,minutes:r.minutes,done:!!r.done};
+   for(const key of ['subject','taskId','seriesId','itemId','due','startTime'])if(r[key])row[key]=r[key];
+   if(Number.isInteger(r.stage)&&r.stage>=0)row.stage=r.stage;
+   rows[r.id]=row;
+ }
+ return {start:s.start,end:addDays(s.start,s.span-1),span:s.span,capacities,rows,
+   recalls:Object.fromEntries([...s.recalls].map(([id,r])=>[id,{minutes:Number(r.minutes),phase:String(r.phase)}])),
+   selected:Object.fromEntries([...s.selected].map(([id,v])=>[id,Number(v)])),
+   manual:Object.fromEntries(s.manual.map(v=>[v.id,{title:v.title,minutes:v.minutes,due:v.due}])),
+   memory:Object.fromEntries(s.memory.map(v=>[v.id,{title:v.title,minutes:v.minutes,phase:String(v.phase)}]))};
+}
+async function savePlan(){
+ const s=state;if(s.pending)return;
+ try{
+   if(s.dirty)throw Error('入力から再作成してください。');
+   const check=currentEditCheck();
+   if(!check||check.over.length)throw Error('勉強可能時間を超えています。日付・分数を確認してください。');
+   if(s.mode==='generated'&&s.expectedRev&&!confirm('開始日 '+s.start+' の保存済み計画を置き換えます。完了済みの記録も作り直しますか？'))return;
+   if(!s.draft.length&&(!s.expectedRev||!confirm('全行を削除して空の計画にしますか？'))){showStatus('edit-status','保存する学習を追加してください。');return;}
+   ensureWrite();s.pending=true;renderSummary();showStatus('edit-status','保存中…','notice');
+   const existing=weeklyRecords.get(s.start);
+   if(existing?._meta.state==='deleted')throw Error('削除済みの計画を復元してから編集してください。');
+   await store.commit(paths.weeklyPlans,{id:s.start,kind:s.expectedRev?'edit':'create',expectedRev:s.expectedRev,payload:weekPayload(s)});
+   s.expectedRev+=1;s.mode='editing';s.savedCapacities={...s.editCapacities};
+   if(state===s&&ready)renderDraftRows();
+   if(state===s&&ready)showStatus('edit-status','勉強計画をアカウントに保存しました。','info');
+ }catch(e){if(state===s&&ready)showStatus('edit-status',friendlyError(e));}
+ finally{s.pending=false;if(state===s&&ready){renderMine();updateSummary();renderSummary();}}
+}
+function openSaved(start,rowId){
+ const saved=weeklyRecords.get(start);if(!saved||saved._meta.state!=='active')throw Error('保存済みの計画が見つかりません。');
+ plannerStates.delete(start);switchWeek(start,'result');
+ state.draft=getCurrentPlans().map(p=>({...p}));
+ state.result=null;state.dirty=false;state.mode='editing';state.expanded=new Set(rowId?[rowId]:[]);state.expectedRev=saved._meta.rev;
+ state.editCapacities={...state.savedCapacities};
+ renderResult();const row=rowId?document.querySelector('[data-row-id="'+rowId+'"]'):null;(row||$('weekly-planner')).scrollIntoView({behavior:'smooth',block:'start'});
+}
+let deletePlanSelection=new Set(),deletePlanBusy=false;
+function activeWeeklyPlans(){
+ return [...weeklyRecords.values()].filter(w=>w._meta.state==='active').sort((a,b)=>a.start.localeCompare(b.start));
+}
+function plansToDelete(available,mode,selected,from,to){
+ if(mode==='all')return available;
+ if(mode==='range')return from&&to&&from<=to?available.filter(w=>w.start>=from&&w.start<=to):[];
+ return available.filter(w=>selected.has(w.start));
+}
+function deletePlanTargets(available=activeWeeklyPlans()){
+ return plansToDelete(available,$('plan-delete-mode').value,deletePlanSelection,$('plan-delete-from').value,$('plan-delete-to').value);
+}
+function renderPlanDeleteOptions(){
+ const available=activeWeeklyPlans(),mode=$('plan-delete-mode').value,choices=$('plan-delete-choices');
+ $('plan-delete-panel').hidden=visiting()||!available.length&&!deletePlanBusy;
+ $('plan-delete-range').hidden=mode!=='range';choices.hidden=mode!=='selected';
+ const activeIds=new Set(available.map(w=>w.start));
+ for(const id of deletePlanSelection)if(!activeIds.has(id))deletePlanSelection.delete(id);
+ choices.replaceChildren();
+ if(mode==='selected')for(const w of available){
+  const label=elem('label','','check-row'),box=elem('input');box.type='checkbox';box.checked=deletePlanSelection.has(w.start);box.disabled=deletePlanBusy;
+  box.onchange=()=>{if(box.checked)deletePlanSelection.add(w.start);else deletePlanSelection.delete(w.start);updatePlanDeleteCount();};
+  label.append(box,document.createTextNode(w.start+' 〜 '+w.end+'（'+Object.keys(w.rows||{}).length+'項目）'));choices.append(label);
+ }
+ updatePlanDeleteCount();
+}
+function updatePlanDeleteCount(){
+ const targets=deletePlanTargets(),mode=$('plan-delete-mode').value;
+ const rangeBad=mode==='range'&&(!$('plan-delete-from').value||!$('plan-delete-to').value||$('plan-delete-from').value>$('plan-delete-to').value);
+ const n=targets.reduce((sum,w)=>sum+Object.keys(w.rows||{}).length,0);
+ $('plan-delete-count').textContent=rangeBad?'開始日の範囲を正しく指定してください。':'削除対象：'+targets.length+'計画（'+n+'項目）';
+ $('plan-delete-apply').textContent='対象の '+targets.length+'計画を削除';
+ $('plan-delete-apply').disabled=deletePlanBusy||!targets.length||visiting();
+ for(const id of ['plan-delete-mode','plan-delete-from','plan-delete-to'])$(id).disabled=deletePlanBusy;
+}
+$('plan-delete-mode').onchange=renderPlanDeleteOptions;
+$('plan-delete-from').onchange=$('plan-delete-to').onchange=updatePlanDeleteCount;
+$('plan-delete-apply').onclick=async()=>{
+ if(deletePlanBusy||visiting())return;
+ const epoch=sessionEpoch,targets=deletePlanTargets();
+ if(!targets.length)return;
+ const affected=new Set(targets.map(w=>w.start));
+ if([...affected].some(id=>plannerStates.get(id)?.pending)){showStatus('plan-delete-status','保存中の計画があります。保存完了後に削除してください。');return;}
+ const n=targets.reduce((sum,w)=>sum+Object.keys(w.rows||{}).length,0);
+ const draft=[...affected].some(id=>plannerStates.get(id)?.draft!==null&&plannerStates.get(id)?.draft!==undefined);
+ if(!confirm(targets.length+'計画（'+n+'項目）を一括削除しますか？'+(draft?' 対象の下書きも破棄します。':'')+' 設定から30日間復元できます。'))return;
+ deletePlanBusy=true;clearStatus('plan-delete-result');renderPlanDeleteOptions();showStatus('plan-delete-status','削除中…','notice');
+ try{
+  ensureWrite();
+  await atomicRecords('weeklyPlans',targets.map(w=>({id:w.start,kind:'delete',expectedRev:w._meta.rev})));
+  if(epoch!==sessionEpoch)return;
+  for(const id of affected)plannerStates.delete(id);
+  if(state&&affected.has(state.start)){
+   // A deleted plan retains its ID and history; move the form to a new, unused start date.
+   let next=localToday();while(affected.has(next)||weeklyRecords.has(next))next=addDays(next,1);
+   switchWeek(next,'items');
+  }
+  deletePlanSelection.clear();
+  showStatus('plan-delete-result',targets.length+'計画を削除しました。設定の復元機能から30日間復元できます。','info');
+  $('plan-delete-panel').open=false;
+  clearStatus('plan-delete-status');
+ }catch(e){if(epoch===sessionEpoch)showStatus('plan-delete-status',friendlyError(e));}
+ finally{if(epoch===sessionEpoch){deletePlanBusy=false;renderMine();}}
+};
+const taskVisibilityModes=['hide','unfinished','all'];
+function visibleTasks(rows,mode,day,states){
+ return rows.filter(t=>t.date>=day||mode==='all'||(mode==='unfinished'&&states.get(t.id)!=='submitted'));
+}
+let taskViewUid=null,taskViewMode='hide';
+function taskVisibility(){
+ if(taskViewUid!==sessionUid){
+  taskViewUid=sessionUid;taskViewMode='hide';
+  if(sessionUid)try{const v=localStorage.getItem('wasecal.taskVisibility.'+sessionUid);if(taskVisibilityModes.includes(v))taskViewMode=v;}catch{}
+ }
+ return taskViewMode;
+}
+$('task-visibility').onchange=()=>{
+ taskViewMode=$('task-visibility').value;
+ if(sessionUid)try{localStorage.setItem('wasecal.taskVisibility.'+sessionUid,taskViewMode);}catch{}
+ renderMine();
+};
+function renderMine(){
+ const modeFilter=taskVisibility();$('task-visibility').value=modeFilter;
+ const visible=visibleTasks(taskRows,modeFilter,localToday(),progress);
+ $('progress-count').textContent=visible.filter(t=>progress.get(t.id)==='submitted').length+' / '+visible.length+' 提出済み';
+ const list=$('task-list');list.replaceChildren();
+ if(!visible.length)list.append(elem('p','表示する課題はありません。','empty'));
+ for(const t of visible){
+   const item=elem('div','','row'),text=elem('div');text.append(elem('h3',t.desc),elem('p','締切 '+fmt(t.date),'muted'));const select=elem('select');
+   select.setAttribute('aria-label',t.desc+'の進捗');
+   for(const [v,label] of options){const o=elem('option',label);o.value=v;select.append(o);}
+   select.value=progress.get(t.id)||'not-started';select.onchange=async()=>{select.disabled=true;try{ensureWrite();await store.setProgress(paths.progress,t.id,select.value);showStatus('personal-message','進捗を保存しました。','info');}catch(e){showStatus('personal-message',friendlyError(e));select.value=progress.get(t.id)||'not-started';}finally{select.disabled=false;}};item.append(text,select);list.append(item);
+ }
+ const pl=$('plan-list'),mode=$('plan-order').value,opened=foldSnapshot(pl,mode);pl.replaceChildren();pl.dataset.foldMode=mode;renderCatchup();renderPlanDeleteOptions();foldTools($('saved-fold-tools'),pl);
+ // 保存済み勉強計画の時間配分一覧
+for (const [start, saved] of [...weeklyRecords.entries()]
+  .sort((a, b) => a[0].localeCompare(b[0]))) {
+
+ if (saved._meta.state !== 'active') continue;
+
+ const span = whole(saved.span, 1, 60) ? saved.span : 7;
+
+ const daily = weeklyDates(start, span).map((date, i) => ({
+   date,
+   capacity: Number(saved.capacities?.['d' + i] ?? 0),
+   planned: plans
+     .filter(p => p.date === date)
+     .reduce((sum, p) => sum + Number(p.minutes || 0), 0),
+   existing: 0
+ }));
+
+ renderStudyTimeTable(
+   pl,
+   daily,
+   fullDate(start) + '〜' + fullDate(addDays(start, span - 1))
+ );
+}
+if(!plans.length)pl.append(elem('div','まだ計画がありません。下の「勉強計画を作る」から作成できます。','empty'));
+ const weeks=new Map();
+ for(const [key,rows] of planGroups(plans,mode)){
+   const [fold,body]=planFold(key,rows,mode,opened?opened.has(key):mode==='date'&&key===localToday());
+   for(const p of rows){
+   const r=elem('div','','plan-child'+(p.done?' is-done':'')),txt=elem('span',planChildText(p,mode));
+   const bs=elem('div','','saved-actions'),done=elem('button',p.done?'完了済み':'完了にする',p.done?'secondary':'');
+   done.setAttribute('aria-pressed',String(p.done));
+   done.onclick=async()=>{done.disabled=true;try{await togglePlanDone(p);showStatus('personal-message','完了状態を保存しました。','info');}catch(e){showStatus('personal-message',friendlyError(e));}finally{done.disabled=false;}};
+   const edit=elem('button','編集','secondary');
+   edit.onclick=()=>{try{openSaved(p.group,p.id);}catch(e){showStatus('planner-status',e.message);}};
+   bs.append(done,edit);r.append(txt,bs);body.append(r);
+   }
+   appendPlanFold(pl,fold,key,rows,mode,opened,weeks);
+ }
+}
+$('plan-order').onchange=renderMine;
+$('planner-start').onchange=()=>{
+ try{if(!$('planner-start').value)throw Error('開始日を入力してください。');resetEntryEdit('manual');resetEntryEdit('memory');switchWeek($('planner-start').value);}catch(e){$('planner-start').value=state.start;showStatus('planner-status',e.message);}
+};
+document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>selectKind(b.dataset.kind));
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>selectStep(b.dataset.step));
+$('add-manual').onclick=addManual;$('add-memory').onclick=addMemory;
+$('go-capacity').onclick=()=>selectStep('capacity');$('back-items').onclick=()=>selectStep('items');
+$('fill-days').onclick=()=>{
+ const raw=$('fill-minutes').value,n=Number(raw);
+ if(raw===''||!Number.isInteger(n)||n<0||n>720){showStatus('planner-status','0〜720分の整数を入力してください。');return;}
+ for(const date of weeklyDates(state.start,state.span))state.capacities[date]=String(n);
+ markDirty();renderCapacity();clearStatus('planner-status');
+};
+$('generate-plan').onclick=generatePlan;$('regenerate-plan').onclick=generatePlan;
+$('save-plan').onclick=savePlan;$('save-plan-top').onclick=savePlan;$('edit-add-row').onclick=addDraftRow;
+$('expand-all').onclick=()=>{state.expanded=state.expanded.size?new Set():new Set(state.draft.map(r=>r.id));renderDraftRows();};
+$('jump-planner').onclick=()=>{$('weekly-planner').scrollIntoView({behavior:'smooth',block:'start'});};
+// Firebase boot is appended below.
+
+// ── Firebase session and realtime subscriptions ─────────────────────
+const isHR=()=>member?.role==='hr'||member?.role==='admin';
+const active=name=>(records[name]||[]).filter(r=>r._meta.state==='active');
+const recordId=r=>r._meta.id;
+const cloneValue=o=>structuredClone(o);
+function friendlyError(error){
+ const code=String(error?.code||'').toLowerCase();
+ const map={
+  'auth/invalid-credential':'メールアドレスまたはパスワードを確認してください。',
+  'auth/user-not-found':'メールアドレスまたはパスワードを確認してください。',
+  'auth/wrong-password':'メールアドレスまたはパスワードを確認してください。',
+  'auth/email-already-in-use':'登録済みの可能性があります。ログインまたはパスワードの再設定をお試しください。',
+  'auth/invalid-email':'メールアドレスの形式を確認してください。',
+  'auth/invalid-login-credentials':'メールアドレスまたはパスワードを確認してください。',
+  'auth/weak-password':'パスワードを8文字以上にしてください。',
+  'auth/too-many-requests':'試行回数が多すぎます。時間を置いてからお試しください。',
+  'auth/network-request-failed':'通信に失敗しました。インターネット接続を確認してください。',
+  'auth/operation-not-allowed':'Firebaseでメール／パスワード認証が有効か確認してください。',
+  'auth/user-disabled':'このアカウントは利用できません。',
+  'auth/unauthorized-domain':'Firebaseの承認済みドメインを確認してください。',
+  'permission_denied':'Firebaseに読み書きを拒否されました。確認済みアカウント・クラス登録・ルールを確認してください。',
+  'permission-denied':'Firebaseに読み書きを拒否されました。確認済みアカウント・クラス登録・ルールを確認してください。'
+ };
+ if(map[code])return map[code];
+ if(code.startsWith('auth/'))return '認証処理に失敗しました。ログイン設定と通信を確認してください。';
+ if(code&&code.includes('network'))return '通信に失敗しました。接続を確認してください。';
+ return error instanceof Error&&!code?error.message:'処理に失敗しました。時間を置いて再試行してください。';
+}
+function ensureWrite(){
+ if(!ready||!member?.active||!auth?.currentUser||auth.currentUser.uid!==sessionUid)throw Error('ログイン状態を確認してください。');
+ if(!connected)throw Error('オフラインです。接続後に保存してください。');
+}
+function domainOK(email){
+ const str=String(email||'').trim().toLowerCase(),at=str.lastIndexOf('@');
+ return at>0&&str.slice(at+1)===SCHOOL_DOMAIN.toLowerCase();
+}
+function showLoading(msg='ログイン状態を確認しています…'){
+ $('enrol-form').hidden=true;
+ $('loading-message').textContent=msg;$('loading').hidden=false;$('login-screen').hidden=true;$('app-container').hidden=true;
+}
+function showLogin(msg='',user=null,needsVerification=false,showUid=false){
+ document.title='WaseCal131';
+ $('enrol-form').hidden=true;enrolContext=null;
+ $('loading').hidden=true;$('app-container').hidden=true;$('login-screen').hidden=false;
+ $('auth-form').hidden=!!user;$('login-extra').hidden=!user;
+ $('verify-check-btn').hidden=!user;$('resend-btn').hidden=!needsVerification;
+ $('login-uid').hidden=!showUid;
+ $('login-uid').textContent=showUid&&user?'管理者への登録依頼用UID：'+user.uid:'';
+ showStatus('login-message',msg,msg?'banner':'info');
+}
+function setAuthBusy(busy){
+ authBusy=busy;
+ for(const id of ['login-btn','register-btn','password-reset-btn','verify-check-btn','resend-btn','login-logout-btn'])$(id).disabled=busy;
+}
+function detachSession(){
+ ready=false;connected=false;
+ for(const off of unsubs){try{off();}catch{}}
+ unsubs=[];member=null;paths=null;store=null;sessionUid=null;platform=null;enrolContext=null;
+ $('app-container').hidden=true;
+ for(const d of document.querySelectorAll('dialog[open]'))d.close();
+}
+function clearUserData(){
+ extraCleanup();
+ deletePlanSelection.clear();deletePlanBusy=false;taskViewUid=null;taskViewMode='hide';
+ $('task-visibility').value='hide';$('plan-delete-mode').value='selected';$('plan-delete-from').value='';$('plan-delete-to').value='';$('plan-delete-choices').replaceChildren();$('plan-delete-panel').open=false;clearStatus('plan-delete-status');clearStatus('plan-delete-result');
+ selected=today;month=changeMonth(today,0);$('search').value='';$('subject-filter').value='';$('scope-filter').value='';
+ events=[];vacations=[];exams=[];timetable={};taskRows=[];plans.splice(0);progress.clear();weeklyRecords.clear();plannerStates.clear();state=null;
+ for(const name of Object.keys(records))records[name]=[];
+ notificationSettings=defaultNotifications();
+ for(const id of ['month-grid','agenda','board-list','scope-list','task-list','plan-list','draft-days','result-summary','calendar-task-choices','manual-list','memory-list','capacity-days','timetable-inputs','exam-list','vacation-list','trash-list','recent-history','history-content'])$(id).replaceChildren();
+ for(const id of ['event-form','board-form','scope-form','exam-form','vacation-form','notification-form'])$(id).reset();
+ $('login-uid').textContent='';$('auth-password').value='';$('account-summary').textContent='';
+ for(const id of ['app-status','personal-message','planner-status','edit-status','board-message','scope-message','notification-message','tt-message','exam-message','vacation-message','event-message'])clearStatus(id);
+ lockPosting('board-form',false);lockPosting('scope-form',false);resetBoardForm();resetScopeForm();resetVacationForm();resetExamForm();
+ editingEvent=null;ttBaseline=new Map();ttDirty=false;settingsDirty=false;
+ for(const button of document.querySelectorAll('#app-container button, #event-dialog button'))button.disabled=false;
+}
+function withTimeout(promise,ms,message){
+ let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms);})]).finally(()=>clearTimeout(timer));
+}
+function subscribeValue(ref,epoch,onValue){
+ return new Promise((resolve,reject)=>{
+  let first=true;
+  const callback=snap=>{
+   if(epoch!==sessionEpoch)return;
+   try{onValue(snap.val());if(first){first=false;resolve();}}
+   catch(e){if(first){first=false;reject(e);}else showStatus('app-status',friendlyError(e));}
+  };
+  const onError=e=>{if(epoch!==sessionEpoch)return;if(first){first=false;reject(e);}else showStatus('app-status',friendlyError(e));};
+  ref.on('value',callback,onError);
+  unsubs.push(()=>ref.off('value',callback));
+ });
+}
+function updateConnection(value){
+ connected=value===true;
+ $('connection-indicator').textContent=connected?'🟢 オンライン':'🔴 オフライン';
+ $('connection-indicator').classList.toggle('online',connected);
+}
+let pendingYearWrite=false;
+function platformOK(p){
+ return p&&Number.isInteger(p.year)&&p.year>=2026&&Number.isInteger(p.grade)&&p.grade>=1&&p.grade<=6&&typeof p.gradeId==='string'&&/^[A-Za-z0-9_-]{1,120}$/.test(p.gradeId)&&p.classes&&Object.entries(p.classes).length>0&&Object.entries(p.classes).every(([id,label])=>/^[A-Za-z0-9_-]{1,120}$/.test(id)&&typeof label==='string'&&/^[A-Z]$/.test(label));
+}
+function membershipCurrent(m,p){
+ return !!m&&m.active===true&&(m.year===p.year||(m.year===undefined&&p.year===2026))&&m.gradeId===p.gradeId&&Object.hasOwn(p.classes,m.classId);
+}
+function fillClassOptions(el,p,select=''){
+ el.replaceChildren();const placeholder=elem('option','選択してください');placeholder.value='';el.append(placeholder);
+ for(const [id,label] of Object.entries(p.classes).sort((a,b)=>a[1].localeCompare(b[1]))){const o=elem('option',p.grade+'年 '+label+'組');o.value=id;el.append(o);}
+ el.value=select;
+}
+function showEnrol(user,p,m){
+ showLogin(m?'新年度になりました。新しい所属クラスを登録してください。':'メール確認が完了しました。所属クラスを登録してください。',user,false,false);
+ enrolContext={uid:user.uid,platform:p,member:m,epoch:sessionEpoch};
+ $('enrol-year').textContent=p.year+'年度・'+p.grade+'年生';
+ fillClassOptions($('enrol-class'),p);$('enrol-form').hidden=false;
+ $('verify-check-btn').hidden=true;
+}
+$('enrol-form').onsubmit=async e=>{
+ e.preventDefault();const c=enrolContext,btn=$('enrol-submit');if(!c||btn.disabled)return;
+ const classId=$('enrol-class').value;if(!Object.hasOwn(c.platform.classes,classId))return;
+ if(!confirm(c.platform.grade+'年'+c.platform.classes[classId]+'組で登録しますか？ 年度内は利用者自身で変更できません。'))return;
+ btn.disabled=true;
+ try{
+  if(auth.currentUser?.uid!==c.uid||c.epoch!==sessionEpoch)throw Error('ログインが変更されました。');
+  const latest=(await db.ref('v2/platform').once('value')).val();
+  if(!platformOK(latest)||latest.year!==c.platform.year||!Object.hasOwn(latest.classes,classId))throw Error('年度設定が変更されました。再読み込みしてください。');
+  if(auth.currentUser?.uid!==c.uid||c.epoch!==sessionEpoch)return;
+  const role=c.member?.role==='admin'?'admin':'student';
+  await db.ref('v2/members/'+assertKey(c.uid)).set({active:true,classId,gradeId:latest.gradeId,role,year:latest.year});
+  if(c.epoch===sessionEpoch)await enterSession(auth.currentUser);
+ }catch(error){if(c.epoch===sessionEpoch)showStatus('login-message',friendlyError(error));}finally{btn.disabled=false;}
+};
+function renderPlatformSettings(){
+ const p=platform;if(!p||!member)return;
+ setupAdmin();const label=p.grade+String(p.classes[viewClassId]||'');
+ $('class-logo').textContent=label;$('class-title').textContent='WaseCal131';$('class-subtitle').textContent=p.grade+'年 '+p.classes[viewClassId]+'組 / Ver.2.2.3';document.title='WaseCal131 – '+label;
+ $('account-summary').textContent=p.year+'年度 ／ '+p.grade+'年 '+p.classes[member.classId]+'組';
+ $('year-admin').hidden=member.role!=='admin';
+ if(member.role==='admin'){
+  $('year-current').textContent='現在：'+p.year+'年度・'+p.grade+'年生';
+  $('year-next').value=p.year+1;$('grade-next').value=p.grade+1;
+  $('year-classes').value=Object.values(p.classes).sort().join(', ');
+  $('year-submit').disabled=p.grade>=6;$('year-submit').textContent=p.grade>=6?'6年生のため進級更新不可':'年度更新を実行する';
+  fillClassOptions($('correction-class'),p);
+ }
+}
+$('year-form').onsubmit=async e=>{
+ e.preventDefault();const p=platform,epoch=sessionEpoch,btn=$('year-submit');if(btn.disabled||!p)return;
+ try{
+  ensureWrite();if(member.role!=='admin'||p.grade>=6)throw Error('年度更新は管理者のみ実行できます。');
+  const letters=$('year-classes').value.split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);
+  if(!letters.length||letters.length>26||new Set(letters).size!==letters.length||letters.some(x=>!/^[A-Z]$/.test(x)))throw Error('重複しない半角英字をカンマ区切りで入力してください。');
+  const year=p.year+1,grade=p.grade+1;
+  if(!confirm(year+'年度・'+grade+'年生に切り替えます。全員が新クラスを選択し直します。旧年度の共有データは保持されます。よろしいですか？'))return;
+  if(prompt('誤操作防止のため、更新後の年度（'+year+'）を入力してください。')!==String(year))throw Error('確認入力が一致しません。更新を取り消しました。');
+  btn.disabled=true;
+  const classes=Object.fromEntries(letters.map(l=>['y'+year+'-'+grade+l,l]));
+  pendingYearWrite=true;
+  await db.ref('v2/platform').set({year,grade,gradeId:'y'+year+'-grade'+grade,classes,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+  pendingYearWrite=false;
+  if(epoch===sessionEpoch)await enterSession(auth.currentUser);
+ }catch(error){
+  if(pendingYearWrite){
+   pendingYearWrite=false;
+   // A rejected optimistic write must not leave the client in the uncommitted year.
+   try{const actual=(await db.ref('v2/platform').once('value')).val();if(epoch===sessionEpoch&&platformOK(actual)&&actual.year!==p.year){await enterSession(auth.currentUser);return;}}catch{}
+  }
+  if(epoch===sessionEpoch)showStatus('year-message',friendlyError(error));
+ }finally{if(epoch===sessionEpoch)btn.disabled=platform?.grade>=6;}
+};
+$('correction-form').onsubmit=async e=>{
+ e.preventDefault();const p=platform,epoch=sessionEpoch,btn=e.submitter;if(btn.disabled||!p)return;
+ try{
+  ensureWrite();if(member.role!=='admin')throw Error('管理者のみ修正できます。');
+  const uid=assertKey($('correction-uid').value.trim(),'UID'),classId=$('correction-class').value;
+  if(!Object.hasOwn(p.classes,classId))throw Error('クラスを選択してください。');
+  const ref=db.ref('v2/members/'+uid),old=(await ref.once('value')).val();
+  if(!old||old.active!==true)throw Error('登録済みの有効なUIDを指定してください。');
+  if(epoch!==sessionEpoch)return;
+  if(!confirm('対象利用者の所属を'+p.grade+'年'+p.classes[classId]+'組へ修正しますか？'))return;
+  btn.disabled=true;
+  await ref.set({active:true,classId,gradeId:p.gradeId,year:p.year,role:old.role==='admin'?'admin':membershipCurrent(old,p)&&old.role==='hr'?'hr':'student'});
+  if(epoch===sessionEpoch){adminCounts();$('correction-uid').value='';showStatus('correction-message','所属を修正しました。','info');}
+ }catch(error){if(epoch===sessionEpoch)showStatus('correction-message',friendlyError(error));}finally{if(epoch===sessionEpoch)btn.disabled=false;}
+};
+async function enterSession(user,requestedClass=null){
+ const epoch=++sessionEpoch;
+ detachSession();clearUserData();
+ if(!user){showLogin();return;}
+ showLoading('アカウントと利用権限を確認しています…');
+ try{
+  await withTimeout(user.reload(),15000,'ログイン状態の確認に時間がかかっています。通信を確認してください。');
+  if(epoch!==sessionEpoch)return;
+  const current=auth.currentUser;
+  if(!current||current.uid!==user.uid){showLogin('もう一度ログインしてください。');return;}
+  if(!domainOK(current.email)){
+   await auth.signOut();if(epoch===sessionEpoch)showLogin('学校指定のメールアドレスでログインしてください。');return;
+  }
+  if(!current.emailVerified){showLogin('メールアドレスが未確認です。確認メール内のリンクを開き、「確認済みか再チェック」を押してください。',current,true);return;}
+  await withTimeout(current.getIdToken(true),15000,'認証の確認に時間がかかっています。');
+  if(epoch!==sessionEpoch)return;
+  store=new CalendarStore({db,auth,serverTimestamp:firebase.database.ServerValue.TIMESTAMP});
+  const [platformSnap,memberSnap]=await withTimeout(Promise.all([db.ref('v2/platform').once('value'),db.ref('v2/members/'+assertKey(current.uid)).once('value')]),15000,'所属設定の確認に時間がかかっています。');
+  if(epoch!==sessionEpoch)return;
+  const nextPlatform=platformSnap.val(),nextMember=memberSnap.val();
+  if(!platformOK(nextPlatform))throw Error('年度設定が未登録または不正です。管理者へ確認してください。');
+  if(nextMember&&nextMember.active!==true)throw Error('利用が停止されています。管理者へ確認してください。');
+  if(!membershipCurrent(nextMember,nextPlatform)){
+    // A legacy record with a wrong initial class needs administrator correction.
+    if(nextMember&&(nextMember.year===nextPlatform.year||(nextMember.year===undefined&&nextPlatform.year===2026)))throw Error('所属情報が現在の年度設定と一致しません。管理者へ修正を依頼してください。');
+    showEnrol(current,nextPlatform,nextMember);return;
+  }
+  platform=nextPlatform;member=nextMember;sessionUid=current.uid;
+  viewClassId=member.role==='admin'&&requestedClass&&Object.hasOwn(platform.classes,requestedClass)?requestedClass:member.classId;
+  paths={...store.paths({...member,classId:viewClassId}),weeklyPlans:'v2/users/'+assertKey(current.uid)+'/weeklyPlans'};
+  showLoading('カレンダーと個人データを読み込んでいます…');
+  const firstLoads=[];
+  for(const name of Object.keys(records)){
+   if(visiting()&&['personalEvents','weeklyPlans'].includes(name))continue;
+   firstLoads.push(subscribeValue(db.ref(paths[name]),epoch,value=>{
+    records[name]=Object.entries(value||{}).map(([id,r])=>readRecord(id,r));
+    if(ready)refreshData(name);
+   }));
+  }
+  if(!visiting())firstLoads.push(subscribeValue(db.ref(paths.progress),epoch,value=>{
+   progress.clear();for(const [id,v] of Object.entries(value||{}))if(statuses.includes(v.status))progress.set(id,v.status);
+   if(ready){renderMine();updateSummary();}
+  }));
+  firstLoads.push(subscribeValue(db.ref(paths.settings),epoch,value=>{
+   notificationSettings={...defaultNotifications(),...(value||{})};
+   if(!settingsDirty)renderNotificationSettings();
+  }));
+  const conn=db.ref('.info/connected'),connFn=snap=>{if(epoch===sessionEpoch)updateConnection(snap.val());};
+  conn.on('value',connFn);unsubs.push(()=>conn.off('value',connFn));
+  const platformRef=db.ref('v2/platform'),platformFn=snap=>{
+   if(epoch!==sessionEpoch||pendingYearWrite)return;
+   const p=snap.val();if(!platformOK(p)||p.year!==platform?.year||p.gradeId!==platform?.gradeId){
+    enterSession(auth.currentUser);
+   }
+  };
+  platformRef.on('value',platformFn);unsubs.push(()=>platformRef.off('value',platformFn));
+  const memberRef=db.ref('v2/members/'+current.uid);
+  const memberFn=snap=>{
+   if(epoch!==sessionEpoch)return;
+   const m=snap.val();
+   if(!m?.active||m.classId!==member?.classId||m.gradeId!==member?.gradeId||m.role!==member?.role||m.year!==member?.year){enterSession(auth.currentUser);}
+  };
+  memberRef.on('value',memberFn);unsubs.push(()=>memberRef.off('value',memberFn));
+  await withTimeout(Promise.all(firstLoads),20000,'データ読み込みに時間がかかっています。通信・ルール・クラス登録を確認してください。');
+  if(epoch!==sessionEpoch)return;
+  ready=true;refreshData('all');switchWeek(today);
+  renderPlatformSettings();applyDisplayMode();refreshPushState();
+  $('account-role').textContent=member.role==='admin'?'管理者':member.role==='hr'?'HR委員':'メンバー';
+  $('tt-admin').hidden=$('exam-admin').hidden=!isHR();
+  $('management-label').textContent=isHR()?'時間割・試験・休業期間を編集可能です。':'休業期間を編集可能です。時間割・試験の編集はHR・管理者のみです。';
+  if(isHR())renderTimetableInputs();
+  renderNotificationSettings();
+  $('loading').hidden=true;$('login-screen').hidden=true;$('app-container').hidden=false;showTab('calendar');
+ }catch(e){
+  if(epoch!==sessionEpoch)return;
+  const current=auth.currentUser;detachSession();clearUserData();
+  showLogin(friendlyError(e),current,false,!!current?.emailVerified&&domainOK(current.email));
+ }
+}
+async function authAction(action){
+ if(!auth||authBusy)return;
+ const email=$('auth-email').value.trim(),password=$('auth-password').value;
+ setAuthBusy(true);clearStatus('login-message');
+ try{
+  if(action==='login'||action==='register'||action==='reset'){
+   if(!domainOK(email))throw Error('学校指定のメールアドレスを入力してください。');
+  }
+  if(action==='login'){
+   if(!password)throw Error('パスワードを入力してください。');
+   await auth.signInWithEmailAndPassword(email,password);
+  }else if(action==='register'){
+   if(password.length<8)throw Error('新規登録のパスワードは8文字以上にしてください。');
+   const credential=await auth.createUserWithEmailAndPassword(email,password);
+   try{await credential.user.sendEmailVerification();}catch{setAuthBusy(false);showLogin('登録しましたが確認メールを送信できませんでした。再送信をお試しください。',credential.user,true);return;}
+  }else if(action==='reset'){
+   await auth.sendPasswordResetEmail(email);showStatus('login-message','パスワード再設定メールを送信しました。','info');return;
+  }else if(action==='resend'){
+   const current=auth.currentUser;if(!current||!domainOK(current.email))throw Error('ログインしてください。');
+   await current.sendEmailVerification();showStatus('login-message','確認メールを再送信しました。','info');return;
+  }else if(action==='logout'){
+   await disconnectPushOnLogout();
+   ++sessionEpoch;detachSession();clearUserData();await auth.signOut();showLogin('ログアウトしました。');return;
+  }
+  setAuthBusy(false);await enterSession(auth.currentUser);
+ }catch(e){if(action==='logout')showLogin(friendlyError(e),auth.currentUser);else showStatus('login-message',friendlyError(e));}
+ finally{setAuthBusy(false);}
+}
+async function startFirebase(){
+ try{
+  if(!window.firebase)throw Error('Firebase SDKを読み込めませんでした。通信を確認してください。');
+  if(!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('YOUR_')||!firebaseConfig.databaseURL||SCHOOL_DOMAIN==='YOUR_SCHOOL_DOMAIN')throw Error('Firebase設定が未入力です。更新ツールで作成した index.html を使用してください。');
+  firebase.initializeApp(firebaseConfig);
+  auth=firebase.auth();db=firebase.database();
+  // Emulator mode is injected only in local automated tests, not in the delivered file.
+  if(typeof TEST_EMULATOR!=='undefined'&&TEST_EMULATOR===true){
+   auth.useEmulator('http://127.0.0.1:9099',{disableWarnings:true});db.useEmulator('127.0.0.1',9000);
+  }
+  await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+  auth.onAuthStateChanged(user=>{if(!authBusy)enterSession(user);},e=>showLogin(friendlyError(e)));
+ }catch(e){
+  showLogin(friendlyError(e));for(const id of ['login-btn','register-btn','password-reset-btn'])$(id).disabled=true;
+ }
+}
+$('auth-form').onsubmit=e=>{e.preventDefault();authAction('login');};
+$('register-btn').onclick=()=>authAction('register');$('password-reset-btn').onclick=()=>authAction('reset');
+$('verify-check-btn').onclick=()=>authAction('check');$('resend-btn').onclick=()=>authAction('resend');
+$('login-logout-btn').onclick=()=>authAction('logout');
+$('logout-btn').onclick=()=>authAction('logout');
+
+function refreshData(name){
+ if(name==='all'||['events','examScopes','personalEvents'].includes(name)){
+  events=[...active('events').map(r=>({...r,id:recordId(r),scope:'shared'})),...active('personalEvents').map(r=>({...r,id:recordId(r),scope:'personal'})),
+  ...active('examScopes').filter(r=>r.scopeType==='long'&&r.due).map(r=>({id:'grade-'+recordId(r),scope:'grade',_meta:r._meta,origin:r,tag:'task',date:r.due,desc:r.title,subject:r.subject||'',time:'長期'}))];
+  taskRows=events.filter(e=>e.tag==='task').sort((a,b)=>a.date.localeCompare(b.date)||a.desc.localeCompare(b.desc,'ja'));
+  const filter=$('subject-filter'),previous=filter.value;
+  filter.replaceChildren();const all=elem('option','すべて');all.value='';filter.append(all);
+  for(const subject of [...new Set(events.map(e=>e.subject).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'))){const o=elem('option',subject);o.value=subject;filter.append(o);}
+  if([...filter.options].some(o=>o.value===previous))filter.value=previous;
+  if(state){
+   const offered=new Set(weeklyTasks(events,state.start,state.span).map(e=>e.id));let changed=false;
+   for(const id of [...state.selected.keys(),...state.recalls.keys()])if(!offered.has(id)){state.selected.delete(id);state.recalls.delete(id);changed=true;}
+   if(changed){markDirty();showStatus('planner-status','カレンダーで変更・削除された課題を選択から外しました。');}
+   if(state.step==='items')renderInputs();
+  }
+ }
+ if(name==='all'||name==='vacations')vacations=active('vacations').map(r=>({...r,id:recordId(r)}));
+ if(name==='all'||name==='examinations')exams=active('examinations').map(r=>({...r,id:recordId(r),schedules:r.schedules||{}}));
+ if(name==='all'||name==='timetable'){
+  timetable={};
+  for(const slot of active('timetable')){timetable[slot.weekday]??={};timetable[slot.weekday][slot.period]=slot.subject;}
+  if(isHR()&&!ttDirty)renderTimetableInputs();
+ }
+ if(name==='all'||name==='weeklyPlans'){
+  weeklyRecords.clear();plans.splice(0);
+  for(const w of records.weeklyPlans){weeklyRecords.set(w.start,w);if(w._meta.state==='active')for(const [id,row] of Object.entries(w.rows||{}))plans.push({...row,id,group:w.start});}
+ }
+ if(name==='all'||['events','examScopes','personalEvents','vacations','examinations','timetable'].includes(name))renderCalendar();
+ else if(name==='weeklyPlans')updateSummary();
+ if(name==='all'||['events','examScopes','personalEvents','weeklyPlans'].includes(name)){renderMine();if(state?.step==='result')renderSummary();}
+ if(name==='all'||name==='board')renderBoard();
+ if(name==='all'||name==='examScopes')renderScopes();
+ if(name==='all'||name==='vacations')renderVacations();
+ if(name==='all'||name==='examinations'){renderExams();scopeMode();}
+ renderTrash();renderRecentHistory();
+}
+function renderNotificationSettings(){
+ const n=notificationSettings;
+ $('notify-on').value=n.notificationsEnabled?'on':'off';$('notify-time').value=n.notificationTime;
+ for(const [id,k] of [['notify-previous','deadlinePrevious'],['notify-today','deadlineToday'],['notify-test','testTomorrow'],['notify-study','studyToday'],['notify-annual','annual']])$(id).checked=n[k]!==false;
+ for(const [id,k] of [['notify-today-time','deadlineTodayTime'],['notify-test-time','testTime'],['notify-study-time','studyTime']])$(id).value=n[k];
+ $('notify-study-lead').value=String([15,30,60].includes(n.studyLead)?n.studyLead:30);
+}
+let settingsDirty=false;
+$('notification-form').oninput=()=>{settingsDirty=true;};
+$('notification-form').onsubmit=async e=>{
+ e.preventDefault();const button=e.submitter;button.disabled=true;const epoch=sessionEpoch;
+ try{
+  ensureWrite();
+  const n={notificationsEnabled:$('notify-on').value==='on',notificationTime:$('notify-time').value,
+   deadlinePrevious:$('notify-previous').checked,deadlineToday:$('notify-today').checked,testTomorrow:$('notify-test').checked,studyToday:$('notify-study').checked,annual:$('notify-annual').checked,
+   deadlineTodayTime:$('notify-today-time').value,testTime:$('notify-test-time').value,studyTime:$('notify-study-time').value,studyLead:Number($('notify-study-lead').value)};
+  await db.ref(paths.settings).set(n);if(epoch!==sessionEpoch)return;settingsDirty=false;showStatus('notification-message','通知設定を保存しました。端末の通知許可も確認してください。','info');
+ }catch(error){if(epoch===sessionEpoch)showStatus('notification-message',friendlyError(error));}finally{if(epoch===sessionEpoch)button.disabled=false;}
+};
+const displayKey=()=> 'calendar-display:'+firebaseConfig.projectId;
+let monthScaleRequest=0;
+function syncMonthScale(){
+ const panel=$('monthly-panel'),scroller=$('month-scroll'),frame=$('month-scale-frame'),grid=$('month-grid');
+ if(!panel.classList.contains('fit-mode')){
+  frame.style.removeProperty('height');grid.style.removeProperty('--month-scale');return;
+ }
+ // Hidden tabs have zero width: defer until they become visible.
+ const available=frame.clientWidth,naturalWidth=grid.offsetWidth,naturalHeight=grid.offsetHeight;
+ if(available<=0||naturalWidth<=0||naturalHeight<=0)return;
+ const ratio=Math.min(1,available/naturalWidth),scale=String(ratio),height=Math.ceil(naturalHeight*ratio)+'px';
+ if(grid.style.getPropertyValue('--month-scale')!==scale)grid.style.setProperty('--month-scale',scale);
+ if(frame.style.height!==height)frame.style.height=height;
+ if(scroller.scrollLeft!==0)scroller.scrollLeft=0;
+}
+function scheduleMonthScale(){
+ if(monthScaleRequest)return;
+ monthScaleRequest=requestAnimationFrame(()=>{monthScaleRequest=0;syncMonthScale();});
+}
+function setCalendarMode(mode){
+ const isFit=mode==='fit';
+ $('monthly-panel').classList.toggle('fit-mode',isFit);
+ $('month-scroll').setAttribute('aria-label',isFit?'月間カレンダー（全体縮小）':'月間カレンダー（横スクロール）');
+ if(isFit)$('month-scroll').scrollLeft=0;
+ syncMonthScale();scheduleMonthScale();
+}
+function applyDisplayMode(){
+ let mode='scroll';try{if(localStorage.getItem(displayKey())==='fit')mode='fit';}catch{}
+ $('calendar-display').value=mode;setCalendarMode(mode);
+}
+$('calendar-display').onchange=()=>{
+ const mode=$('calendar-display').value;let persisted=true;
+ try{localStorage.setItem(displayKey(),mode);}catch{persisted=false;}
+ setCalendarMode(mode);
+ showStatus('display-message',persisted?'この端末の表示設定を保存しました。':'表示を変更しました。この端末では設定を保存できません。','info');
+};
+if(typeof ResizeObserver==='function'){
+ const monthResizeObserver=new ResizeObserver(scheduleMonthScale);
+ monthResizeObserver.observe($('month-scale-frame'));monthResizeObserver.observe($('month-grid'));
+}
+window.addEventListener('resize',scheduleMonthScale,{passive:true});
+if(document.fonts?.ready)document.fonts.ready.then(scheduleMonthScale);
+
+function pushSupported(){return window.isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
+function pushConfigured(){return typeof VAPID_PUBLIC_KEY==='string'&&/^[A-Za-z0-9_-]{87}$/.test(VAPID_PUBLIC_KEY);}
+function deviceId(){
+ const k='calendar-push-device:'+firebaseConfig.projectId;
+ let id=localStorage.getItem(k);if(!id){id=crypto.randomUUID();localStorage.setItem(k,id);}return assertKey(id,'端末ID');
+}
+function validPushEndpoint(endpoint){
+ try{
+  const u=new URL(endpoint);return u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&!u.hash&&u.pathname!=='/'&&(/^(fcm\.googleapis\.com|web\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)$/.test(u.hostname));
+ }catch{return false;}
+}
+function vapidBytes(s){const raw=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+async function getPushRegistration(){
+ const scope=new URL('./',location.href);
+ const reg=await navigator.serviceWorker.register('./sw.js',{scope:scope.pathname});
+ // Wait for the specific worker, not another application's broader scope.
+ if(reg.active)return reg;
+ const worker=reg.installing||reg.waiting;
+ if(!worker)throw Error('通知用のService Workerを読み込めません。');
+ await withTimeout(new Promise((resolve,reject)=>{
+  const stateChange=()=>{if(worker.state==='activated')resolve();if(worker.state==='redundant')reject(Error('通知用Service Workerを起動できません。'));};
+  worker.addEventListener('statechange',stateChange);stateChange();
+ }),15000,'通知用Service Workerの起動がタイムアウトしました。');
+ return reg;
+}
+async function refreshPushState(){
+ const epoch=sessionEpoch;
+ $('push-enable').disabled=true;$('push-disable').disabled=true;
+ if(!pushSupported()){$('push-state').textContent='このブラウザでは通知を利用できません。iPad/iPhoneはホーム画面に追加して開いてください。';return;}
+ if(!pushConfigured()){$('push-state').textContent='配信設定が未入力です。管理者によるVAPID公開鍵の設定が必要です。';return;}
+ try{
+  const reg=await getPushRegistration();const sub=await reg.pushManager.getSubscription();
+  if(epoch!==sessionEpoch||!ready)return;
+  let saved=null;try{saved=(await db.ref('v2/users/'+sessionUid+'/pushDevices/'+deviceId()).once('value')).val();}catch{}
+  if(epoch!==sessionEpoch||!ready)return;
+  const enabled=Notification.permission==='granted'&&sub&&saved?.endpoint===sub.endpoint;
+  $('push-state').textContent=enabled?'この端末は通知登録済みです（配信には送信処理の設定も必要）。':Notification.permission==='denied'?'通知が拒否されています。端末の許可設定を確認してください。':'この端末は通知未登録です。';
+  $('push-enable').disabled=enabled||Notification.permission==='denied';$('push-disable').disabled=!sub&&!saved;
+ }catch(error){if(epoch===sessionEpoch){$('push-state').textContent='通知準備に失敗しました。管理者へ確認してください。';$('push-enable').disabled=false;}}
+}
+$('push-enable').onclick=async()=>{
+ const epoch=sessionEpoch,btn=$('push-enable');btn.disabled=true;
+ try{
+  ensureWrite();if(!pushSupported()||!pushConfigured())throw Error('通知配信設定が未完了です。');
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted')throw Error('通知を許可しない場合、配信されません。');
+  if(epoch!==sessionEpoch)return;
+  const reg=await getPushRegistration();
+  let sub=await reg.pushManager.getSubscription();
+  if(sub){
+   const old=sub.options.applicationServerKey;
+   if(old&&Array.from(new Uint8Array(old)).join(',')!==Array.from(vapidBytes(VAPID_PUBLIC_KEY)).join(',')){await sub.unsubscribe();sub=null;}
+  }
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidBytes(VAPID_PUBLIC_KEY)});
+  if(epoch!==sessionEpoch)return;
+  const j=sub.toJSON();if(!validPushEndpoint(j.endpoint)||!j.keys?.p256dh||!j.keys?.auth)throw Error('この通知サービスには対応していません。');
+  await db.ref('v2/users/'+sessionUid+'/pushDevices/'+deviceId()).set({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+  if(epoch===sessionEpoch){showStatus('push-message','この端末を通知先として登録しました。通知全体もONにしてください。','info');await refreshPushState();}
+ }catch(error){if(epoch===sessionEpoch){showStatus('push-message',friendlyError(error));btn.disabled=false;}}
+};
+async function disconnectPushOnLogout(){
+ if(!pushSupported()||!auth?.currentUser)return;
+ const uid=auth.currentUser.uid;
+ try{
+  const reg=await navigator.serviceWorker.getRegistration(new URL('./',location.href).href);
+  if(reg&&reg.scope===new URL('./',location.href).href){const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();}
+ }catch{}
+ try{if(db&&connected)await withTimeout(db.ref('v2/users/'+uid+'/pushDevices/'+deviceId()).remove(),3000,'通知解除タイムアウト');}catch{}
+}
+$('push-disable').onclick=async()=>{
+ const epoch=sessionEpoch;try{
+  ensureWrite();const reg=await getPushRegistration();const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();
+  if(epoch!==sessionEpoch)return;
+  await db.ref('v2/users/'+sessionUid+'/pushDevices/'+deviceId()).remove();showStatus('push-message','この端末への通知を停止しました。','info');
+ }catch(error){if(epoch===sessionEpoch)showStatus('push-message',friendlyError(error));}finally{if(epoch===sessionEpoch)await refreshPushState();}
+};
+async function togglePlanDone(p){
+ ensureWrite();const epoch=sessionEpoch;const saved=weeklyRecords.get(p.group);if(!saved||saved._meta.state!=='active'||!saved.rows?.[p.id])throw Error('計画が変更されています。');
+ const data=Object.fromEntries(Object.entries(saved).filter(([key])=>key!=='_meta'));data.rows=cloneValue(saved.rows);
+ data.rows[p.id].done=!p.done;
+ await store.commit(paths.weeklyPlans,{id:saved.start,kind:'edit',expectedRev:saved._meta.rev,payload:data});
+ if(epoch===sessionEpoch&&state?.start===p.group&&state.expectedRev===saved._meta.rev&&!state.pending){
+   const row=state.draft?.find(r=>r.id===p.id);if(row)row.done=!p.done;state.expectedRev=saved._meta.rev+1;renderResult();
+ }
+}
+
+// ── Versioned records: common actions and event dialog ──────────────
+function dateTimeStamp(at){return Number.isFinite(at)?new Date(at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'';}
+function recordLabel(name,r){return name==='weeklyPlans'?'勉強計画 '+r.start:r.desc||r.title||r.name||r.text?.slice(0,45)||((r.weekday?days[r.weekday]+'曜・'+r.period+'限 ':'')+(r.subject||''))||recordId(r);}
+function legacyFields(r){const o={};if(r?.legacyDate)o.legacyDate=r.legacyDate;if(r?.legacyEditedAt)o.legacyEditedAt=r.legacyEditedAt;return o;}
+function button(text,cls,fn){const b=elem('button',text,cls);b.type='button';b.onclick=fn;return b;}
+async function commitRecord(name,old,payload,id){
+ ensureWrite();
+ return store.commit(paths[name],{id:old?recordId(old):id,kind:old?'edit':'create',expectedRev:old?old._meta.rev:0,payload});
+}
+async function deleteRecord(name,row,label){
+ const epoch=sessionEpoch;
+ if(!confirm('「'+label+'」を削除しますか？'))return;
+ try{ensureWrite();await store.commit(paths[name],{id:recordId(row),kind:'delete',expectedRev:row._meta.rev});if(epoch!==sessionEpoch)return;showStatus('app-status','削除しました。30日以内は対象の権限を持つ利用者が復元できます。','info');}
+ catch(e){if(epoch===sessionEpoch){showStatus('app-status',friendlyError(e));alert(friendlyError(e));}}
+}
+async function restoreRecord(name,row){
+ const epoch=sessionEpoch;
+ if(!confirm('「'+recordLabel(name,row)+'」を復元しますか？'))return;
+ try{ensureWrite();await store.commit(paths[name],{id:recordId(row),kind:'restore',expectedRev:row._meta.rev});if(epoch!==sessionEpoch)return;showStatus('app-status','復元しました。','info');}
+ catch(e){if(epoch===sessionEpoch){showStatus('app-status',friendlyError(e));alert(friendlyError(e));}}
+}
+const kindLabels={create:'登録',edit:'編集',delete:'削除',restore:'復元'};
+let viewClassId=null,hubToken=0;
+function visiting(){return !!(member&&viewClassId&&viewClassId!==member.classId);}
+async function switchManaged(id){
+ if(!ready||member?.role!=='admin'||viewClassId===id||!Object.hasOwn(platform.classes,id))return;
+ if(!confirm(platform.grade+'年'+platform.classes[id]+'組を開きます。未保存の入力は消えます。所属は変わりません。'))return;
+ await enterSession(auth.currentUser,id);
+}
+$('home-class').onclick=()=>switchManaged(member.classId);
+$('refresh-members').onclick=()=>adminCounts();
+function setupAdmin(){
+ const admin=member.role==='admin';$('admin-hub').hidden=!admin;
+ $('own-uid').textContent=sessionUid;
+ $('visitor').hidden=!visiting();document.querySelector('[data-tab="mine"]').hidden=visiting();
+ $('viewing').textContent=classLabel()+'を管理中 · 所属は'+platform.classes[member.classId]+'組';
+ if(admin){fillClassOptions($('role-class'),platform,viewClassId);adminCounts();}
+}
+async function adminCounts(){
+ if(!ready||member.role!=='admin')return;
+ const epoch=sessionEpoch,token=++hubToken,area=$('admin-classes'),msg=$('admin-total');
+ const draw=users=>{
+  area.replaceChildren();
+  for(const [id,letter] of Object.entries(platform.classes).sort((a,b)=>a[1].localeCompare(b[1]))){
+   const group=users?.filter(u=>u.classId===id),hr=group?.filter(u=>u.role==='hr').length;
+   const row=elem('div','','row'),intro=elem('div');
+   intro.append(elem('strong',platform.grade+'年'+letter+'組'+(id===member.classId?'（所属）':'')),elem('p',group?group.length+'人 · HR '+hr+'人':'集計なし','muted'));
+   const b=button(id===viewClassId?'表示中':'開く',id===viewClassId?'secondary':'',()=>switchManaged(id));b.disabled=id===viewClassId;
+   row.append(intro,b);area.append(row);
+  }
+ };
+ draw();msg.textContent='当年度の登録数を集計中…';
+ try{
+  const snap=await db.ref('v2/members').orderByChild('gradeId').equalTo(platform.gradeId).once('value');
+  if(epoch!==sessionEpoch||token!==hubToken)return;
+  const users=Object.values(snap.val()||{}).filter(u=>membershipCurrent(u,platform));
+  msg.textContent=platform.year+'年度 · '+Object.keys(platform.classes).length+'クラス · 有効な登録 '+users.length+'人';
+  draw(users);
+ }catch{if(epoch===sessionEpoch&&token===hubToken)msg.textContent='集計できません。Ver.2.2のルールが公開済みか確認してください。';}
+}
+$('role-form').onsubmit=async e=>{
+ e.preventDefault();const epoch=sessionEpoch,b=e.submitter,p=platform;
+ let hold=null;
+ try{
+  ensureWrite();if(member.role!=='admin')throw Error('管理者専用です。');
+  const uid=assertKey($('role-uid').value.trim(),'UID'),role=$('role-new').value,c=$('role-class').value;
+  if(!['hr','student'].includes(role)||!Object.hasOwn(p.classes,c))throw Error('クラス・役割を確認してください。');
+  b.disabled=true;const ref=db.ref('v2/members/'+uid),keep=()=>{};
+  // Keep the snapshot cached during the compare-and-set transaction.
+  ref.on('value',keep,()=>{});hold=()=>ref.off('value',keep);
+  const old=(await ref.once('value')).val();
+  if(epoch!==sessionEpoch)return;
+  if(!membershipCurrent(old,p)||old.classId!==c||!['hr','student'].includes(old.role))throw Error('指定クラスの有効なメンバー・HR委員のみ変更できます。');
+  if(old.role===role)throw Error('現在と同じ役割です。');
+  if(!confirm(p.grade+'年'+p.classes[c]+'組　UID: '+uid+'\n'+(role==='hr'?'HR委員に任命':'HR委員を解除')+'しますか？'))return;
+  const res=await ref.transaction(m=>epoch===sessionEpoch&&membershipCurrent(m,p)&&m.classId===c&&m.role===old.role?{...m,year:p.year,role}:undefined,undefined,false);
+  if(!res.committed)throw Error('所属が変わりました。対象者を再確認してください。');
+  if(epoch===sessionEpoch){$('role-uid').value='';showStatus('role-message','役割を変更しました。','info');adminCounts();}
+ }catch(err){if(epoch===sessionEpoch)showStatus('role-message',friendlyError(err));}finally{hold?.();if(epoch===sessionEpoch)b.disabled=false;}
+};
+function extraCleanup(){
+ hubToken++;viewClassId=null;review=null;
+ for(const d of document.querySelectorAll('dialog[open]'))d.close();
+ for(const id of ['admin-classes','admin-total','today-list','own-uid','review-list','batch-list','move-list','catchup','exam-names','viewing'])$(id).replaceChildren();
+ for(const id of ['role-uid','correction-uid','batch-text','manual-title','memory-title','edit-add-title'])$(id).value='';
+ for(const id of ['role-message','review-message','batch-error','move-message','ical-msg'])clearStatus(id);
+ for(const b of document.querySelectorAll('dialog button'))b.disabled=false;
+ $('visitor').hidden=$('admin-hub').hidden=true;
+}
+function versionText(name,p){
+ if(!p)return '内容なし';
+ if(name==='events'||name==='personalEvents')return [p.date,p.time,tags22[p.tag],p.subject,p.desc].filter(Boolean).join(' · ');
+ if(name==='weeklyPlans')return p.start+' 〜 '+p.end+' · '+Object.keys(p.rows||{}).length+'件';
+ if(name==='examScopes')return [p.scopeType==='long'?'長期課題':'課題・試験範囲',p.due,p.subject,p.examName,p.title,p.detail,p.imageId?'画像あり':''].filter(Boolean).join(' · ');
+ if(name==='board')return p.text;
+ if(name==='timetable')return days[p.weekday]+'曜 '+p.period+'限 · '+p.subject;
+ return [p.name,p.start+' 〜 '+p.end,...Object.entries(p.schedules||{}).map(([d,list])=>d+' '+Object.values(list).filter(Boolean).join(' / '))].join('\n');
+}
+let historyToken=0;
+async function showHistory(name,row){
+ const epoch=sessionEpoch,token=++historyToken,dialog=$('history-dialog'),body=$('history-content');
+ body.replaceChildren(elem('p','読み込み中…','muted'));if(!dialog.open)dialog.showModal();
+ try{
+  const id=assertKey(recordId(row)),raw=(await db.ref(paths[name]+'/'+id).once('value')).val();
+  if(epoch!==sessionEpoch||token!==historyToken||!dialog.open)return;
+  const head=readRecord(id,raw),all=historyOf(raw);
+  body.replaceChildren(elem('h3',recordLabel(name,head)));
+  const canUndo=(isHR()&&['events','examScopes','board'].includes(name))||name==='personalEvents'||name==='weeklyPlans';
+  for(const v of all){
+   const old=raw.payloads[v.contentId],item=elem('div','','live-card');
+   const who=v.by===sessionUid?'自分':v.by==='migration'?'旧データ移行':member.role==='admin'&&v.by?'UID: '+v.by:'メンバー';
+   item.append(elem('strong','第'+v.rev+'版 · '+(kindLabels[v.kind]||'更新')+(v.rev===head._meta.rev?'（最新）':'')),elem('p',dateTimeStamp(v.at)+' · '+who,'record-meta'),elem('p',versionText(name,old)));
+   if(canUndo&&old&&v.state==='active'&&head._meta.state==='active'&&head._meta.contentId!==v.contentId){
+    const undo=button('この版を復元','secondary',async()=>{
+     if(!confirm('第'+v.rev+'版の内容を新しい版として保存しますか？ 現在の履歴も残ります。'))return;
+     try{
+      if(epoch!==sessionEpoch)return;
+      undo.disabled=true;const data=cloneValue(old);if(name==='weeklyPlans')data.span??=7;if(name==='examScopes')data.scopeType??='exam';
+      await commitRecord(name,head,data);
+      if(epoch!==sessionEpoch)return;
+      if(name==='weeklyPlans'){plannerStates.delete(id);if(state?.start===id)switchWeek(id);}
+      if(name==='examScopes')resetScopeForm();if(name==='board')resetBoardForm();
+      if($('event-dialog').open)$('event-dialog').close();dialog.close();
+      showStatus('app-status','第'+v.rev+'版の内容を復元しました。','info');
+     }catch(e){if(epoch===sessionEpoch){undo.disabled=false;item.append(elem('p',friendlyError(e),'banner'));}}
+    });item.append(undo);
+   }
+   body.append(item);
+  }
+ }catch(e){if(epoch===sessionEpoch)body.replaceChildren(elem('p',friendlyError(e),'banner'));}
+}
+
+
+$('history-close').onclick=()=>$('history-dialog').close();
+let editingEvent=null;
+function openEvent(row=null){
+ if(!ready)return;
+ editingEvent=row;
+ $('event-title').textContent=row?'予定を編集':'予定を追加';
+ $('event-submit').textContent='確認へ';$('event-copy').hidden=$('event-ics').hidden=!row;$('until-wrap').hidden=!!row;
+ $('event-form').reset();$('event-date').value=row?.date||selected||today;
+ $('event-scope-note').textContent=row?'元の公開範囲を維持します。別の範囲へは複製してください。':'確認画面で公開範囲を選びます。複製した予定は1日ずつ編集できます。';
+ for(const opt of [...$('event-tag').options])if(opt.value.startsWith('legacy-'))opt.remove();
+ if(row?.tag?.startsWith('legacy-')){const o=elem('option','旧分類（必要に応じて分類し直す）');o.value=row.tag;$('event-tag').append(o);}
+ $('event-tag').value=row?.tag||'task';$('event-time').value=row?.time||'';$('event-subject').value=row?.subject||'';$('event-desc').value=row?.desc||'';
+ $('event-history').hidden=!row;clearStatus('event-message');$('event-dialog').showModal();
+}
+$('new-event').onclick=()=>openEvent();
+$('event-close').onclick=()=>{if(!$('event-submit').disabled)$('event-dialog').close();};
+$('event-history').onclick=()=>{if(editingEvent)showHistory(editingEvent.scope==='personal'?'personalEvents':'events',editingEvent);};
+const tags22={task:'課題',test:'テスト',success:'行事',warning:'部活動',purple:'その他','legacy-red':'旧分類','legacy-blue':'旧分類'};
+const classLabel=()=>platform.grade+'年'+platform.classes[viewClassId]+'組';
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+let review=null;
+function reviewEvents(entries,old,source){
+ if(!entries.length||entries.length>100)throw Error('一度に1〜100件を指定してください。');
+ for(const r of entries){
+  parseDate(r.date);
+  if(!r.desc.trim()||r.desc.length>500||r.time.length>100||r.subject.length>60||!Object.hasOwn(tags22,r.tag))throw Error('日付と内容、文字数を確認してください。');
+ }
+ const list=$('review-list'),sel=$('event-scope');list.replaceChildren();
+ const seen=new Set();let duplicate=false;
+ for(const e of entries){
+  const key=JSON.stringify(e);if(seen.has(key))duplicate=true;seen.add(key);
+  const line=elem('div','','live-card');line.append(elem('small',[e.date,e.time,tags22[e.tag],e.subject].filter(Boolean).join(' · ')),elem('p',e.desc));list.append(line);
+ }
+ if(duplicate)list.prepend(elem('p','同じ内容の行があります。重複したまま登録されます。','banner'));
+ sel.options[2].textContent=classLabel()+'で共有';sel.options[1].disabled=visiting();
+ sel.value=old?.scope||'';sel.disabled=!!old;
+ review={entries,old,source,epoch:sessionEpoch};clearStatus('review-message');
+ $('review-save').textContent=old?'変更を保存':entries.length+'件を登録';
+ $('review-dialog').showModal();
+}
+$('review-dialog').oncancel=e=>{if($('review-save').disabled)e.preventDefault();};
+$('review-form').onsubmit=async e=>{
+ e.preventDefault();const job=review,b=$('review-save');if(!job||b.disabled)return;
+ const {entries,old,source,epoch}=job,scope=old?.scope||$('event-scope').value;
+ try{
+  ensureWrite();if(epoch!==sessionEpoch||!['personal','shared'].includes(scope)||(visiting()&&scope!=='shared'))throw Error('公開範囲を確認してください。');
+  const name=scope==='personal'?'personalEvents':'events';
+  b.disabled=$('review-back').disabled=true;showStatus('review-message','保存中…','notice');
+  if(old)await commitRecord(name,old,entries[0]);
+  else await atomicRecords(name,entries.map(payload=>({id:db.ref(paths[name]).push().key,kind:'create',expectedRev:0,payload})));
+  if(epoch!==sessionEpoch)return;
+  $('review-dialog').close();$(source).close();review=null;
+  selected=entries[0].date;month=changeMonth(selected,0);renderCalendar();revealDate(selected);
+  showStatus('app-status',entries.length+'件を'+(scope==='personal'?'自分専用':classLabel()+'共有')+'で保存しました。','info');
+ }catch(err){if(epoch===sessionEpoch)showStatus('review-message',friendlyError(err));}
+ finally{if(epoch===sessionEpoch)b.disabled=$('review-back').disabled=false;}
+};
+$('event-form').onsubmit=e=>{
+ e.preventDefault();
+ try{
+  const old=editingEvent,date=$('event-date').value,end=old?date:$('event-until').value||date;
+  const count=1+(parseDate(end)-parseDate(date))/86400000;
+  if(!whole(count,1,100))throw Error('複製の終了日は初日〜100日目にしてください。');
+  const entries=Array.from({length:count},(_,i)=>({date:addDays(date,i),time:$('event-time').value.trim(),desc:$('event-desc').value.trim(),tag:$('event-tag').value,subject:$('event-subject').value.trim()}));
+  clearStatus('event-message');reviewEvents(entries,old,'event-dialog');
+ }catch(err){showStatus('event-message',err.message);}
+};
+$('event-copy').onclick=()=>{
+ if(!editingEvent)return;
+ const d=$('event-date').value;editingEvent=null;
+ $('event-title').textContent='予定を複製';$('event-copy').hidden=$('event-history').hidden=$('event-ics').hidden=true;
+ $('until-wrap').hidden=false;$('event-date').value=d?addDays(d,1):today;
+ $('event-scope-note').textContent='元の予定には変更を加えません。確認画面で公開範囲を選択します。';
+};
+function batchRow(row={}){
+ const box=elem('div','','live-card'),fields=elem('div','','fields');
+ for(const [key,title,max] of [['date','日付',0],['subject','科目',60],['desc','内容',500],['time','時間・時限',100]]){
+  const input=elem('input');input.name=key;input.type=key==='date'?'date':'text';if(max)input.maxLength=max;
+  input.required=key==='date'||key==='desc';input.value=row[key]??(key==='date'?selected:'');fields.append(field(title,input));
+ }
+ const read=()=>Object.fromEntries([...fields.querySelectorAll('input')].map(i=>[i.name,i.value.trim()]));
+ const buttons=elem('div','','action-row');
+ buttons.append(button('翌日へ複製','secondary',()=>{if($('batch-list').children.length>=100)return showStatus('batch-error','100件までです。');const copy=read();if(copy.date)copy.date=addDays(copy.date,1);box.after(batchRow(copy));}),button('行を削除','secondary',()=>box.remove()));
+ box.append(fields,buttons);return box;
+}
+$('new-batch').onclick=()=>{$('batch-list').replaceChildren(batchRow());$('batch-text').value='';clearStatus('batch-error');$('batch-dialog').showModal();};
+$('batch-add').onclick=()=>{if($('batch-list').children.length<100)$('batch-list').append(batchRow());else showStatus('batch-error','100件までです。');};
+$('batch-load').onclick=()=>{
+ try{
+  const lines=$('batch-text').value.split(/\r?\n/).filter(x=>x.trim());if(!whole(lines.length,1,100))throw Error('1〜100行を貼り付けてください。');
+  const rows=lines.map((l,i)=>{
+   const parts=l.split('\t').map(x=>x.trim()),[day,subject,desc,time='']=parts;
+   const m=day.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);
+   if(!m||parts.length>4||!desc||desc.length>500||subject.length>60||time.length>100)throw Error((i+1)+'行目の列と文字数を確認してください。');
+   const date=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');parseDate(date);return batchRow({date,subject,desc,time});
+  });
+  if([...$('batch-list').querySelectorAll('input[type=text]')].some(e=>e.value)&&!confirm('入力中の行を貼り付けた表で置き換えますか？'))return;
+  $('batch-list').replaceChildren(...rows);clearStatus('batch-error');$('batch-text').value='';
+ }catch(err){showStatus('batch-error',err.message);}
+};
+$('batch-form').onsubmit=e=>{
+ e.preventDefault();try{
+  const entries=[...$('batch-list').children].map(r=>({tag:'task',...Object.fromEntries([...r.querySelectorAll('input')].map(i=>[i.name,i.value.trim()]))}));
+  clearStatus('batch-error');reviewEvents(entries,null,'batch-dialog');
+ }catch(err){showStatus('batch-error',err.message);}
+};
+
+// ── Class board and grade-wide exam scope ────────────────────────────
+let editingBoard=null,editingScope=null;
+function lockPosting(id,locked){
+ const form=$(id);form.setAttribute('aria-busy',String(locked));
+ for(const control of form.querySelectorAll('input,textarea,select,button'))control.disabled=locked;
+}
+function resetBoardForm(){
+ editingBoard=null;$('board-form').reset();$('board-form-title').textContent='お知らせを投稿';$('board-submit').textContent='投稿する';$('board-cancel').hidden=true;clearStatus('board-message');
+}
+function startBoardEdit(row){
+ if($('board-submit').disabled)return;
+ editingBoard=row;$('board-text').value=row.text;$('board-form-title').textContent='お知らせを編集';$('board-submit').textContent='変更を保存';$('board-cancel').hidden=false;clearStatus('board-message');$('board-text').focus();
+}
+function cardMeta(row){return row.legacyDate?'旧投稿：'+row.legacyDate+' · 最終更新 '+dateTimeStamp(row._meta.at):dateTimeStamp(row._meta.at);}
+function makeRecordActions(name,row,edit){
+ const actions=elem('div','','action-row');
+ if(edit)actions.append(button('編集','btn-edit',()=>edit(row)),button('削除','btn-danger',()=>deleteRecord(name,row,recordLabel(name,row))));
+ actions.append(button('更新履歴','secondary',()=>showHistory(name,row)));return actions;
+}
+function renderBoard(){
+ const list=$('board-list');list.replaceChildren();
+ const rows=active('board').sort((a,b)=>b._meta.at-a._meta.at);
+ if(!rows.length){list.append(elem('p','現在お知らせはありません。','empty'));return;}
+ for(const row of rows){
+  const card=elem('div','','live-card board-item');card.append(elem('strong','📢 クラス掲示板'),elem('p',row.text),elem('div',cardMeta(row),'record-meta'),makeRecordActions('board',row,startBoardEdit));list.append(card);
+ }
+}
+$('board-cancel').onclick=resetBoardForm;
+$('board-form').onsubmit=async e=>{
+ e.preventDefault();const btn=$('board-submit');if(btn.disabled)return;lockPosting('board-form',true);const epoch=sessionEpoch;
+ const old=editingBoard,text=$('board-text').value.trim();
+ try{
+  if(!text||text.length>2000)throw Error('お知らせは1〜2000文字で入力してください。');
+  showStatus('board-message','保存中…','notice');await commitRecord('board',old,{text,...legacyFields(old)});if(epoch!==sessionEpoch)return;
+  resetBoardForm();showStatus('board-message','お知らせを保存しました。','info');
+ }catch(error){if(epoch===sessionEpoch)showStatus('board-message',friendlyError(error));}finally{if(epoch===sessionEpoch)lockPosting('board-form',false);}
+};
+function scopeMode(){
+ const long=$('scope-type').value==='long';$('scope-due-label').hidden=!long;$('scope-due').required=long;
+ $('scope-exam-label').hidden=long;$('exam-names').replaceChildren(...[...new Set(exams.map(e=>e.name))].map(x=>new Option(x,x)));
+}
+$('scope-type').onchange=scopeMode;
+function resetScopeForm(){
+ editingScope=null;$('scope-form').reset();scopeMode();$('scope-form-title').textContent='課題・試験範囲を投稿';$('scope-submit').textContent='投稿する';$('scope-cancel').hidden=true;$('scope-existing-image').hidden=true;$('scope-remove-image-label').hidden=true;clearStatus('scope-message');
+}
+function startScopeEdit(row){
+ if($('scope-submit').disabled)return;
+ editingScope=row;$('scope-form').reset();$('scope-type').value=row.scopeType||'exam';$('scope-due').value=row.due||'';scopeMode();$('scope-title').value=row.title;$('scope-subject').value=row.subject||'';$('scope-exam').value=row.examName||'';$('scope-detail').value=row.detail||'';
+ $('scope-form-title').textContent='課題・試験範囲を編集';$('scope-submit').textContent='変更を保存';$('scope-cancel').hidden=false;
+ $('scope-existing-image').hidden=!row.imageId;$('scope-existing-image').textContent=row.imageId?'既存の画像は、新しい画像の選択または削除指定をしなければ保持されます。':'';
+ $('scope-remove-image-label').hidden=!row.imageId;clearStatus('scope-message');$('scope-title').focus();
+}
+function validImage(data){return typeof data==='string'&&data.length<=2800000&&/^data:image\/(jpeg|png|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(data);}
+async function loadAttachment(row,holder,btn){
+ const epoch=sessionEpoch;btn.disabled=true;btn.textContent='画像を読み込み中…';
+ try{
+  const snap=await db.ref(paths.assets+'/'+assertKey(row.imageId)).once('value');
+  if(epoch!==sessionEpoch)return;
+  const data=snap.val()?.data;if(!validImage(data))throw Error('画像形式が不正か、削除されています。');
+  const img=elem('img','','attachment');img.alt='添付された課題・試験範囲の画像';img.src=data;img.loading='lazy';holder.replaceChildren(img);
+ }catch(e){if(epoch===sessionEpoch){btn.disabled=false;btn.textContent='画像を表示';holder.append(elem('p',friendlyError(e),'banner'));}}
+}
+function renderScopes(){
+ const list=$('scope-list');list.replaceChildren();
+ const query=$('scope-filter').value.trim().toLowerCase();
+ const rows=active('examScopes').filter(r=>!query||[r.title,r.subject,r.examName,r.detail].join(' ').toLowerCase().includes(query)).sort((a,b)=>b._meta.at-a._meta.at);
+ if(!rows.length){list.append(elem('p','表示できる課題・試験範囲の投稿はありません。','empty'));return;}
+ for(const row of rows){
+  const card=elem('div','','live-card board-item');
+  card.append(elem('strong',row.scopeType==='long'?'長期課題 · 締切 '+row.due:'試験範囲','pill task'));if(row.subject||row.examName)card.append(elem('span',[row.subject,row.examName].filter(Boolean).join(' · '),'pill task'));
+  card.append(elem('h3','📚 '+row.title),elem('p',row.detail||''),elem('div',cardMeta(row),'record-meta'));
+  if(row.imageId){const holder=elem('div');const btn=button('画像を表示','secondary',()=>loadAttachment(row,holder,btn));holder.append(btn);card.append(holder);}
+  card.append(makeRecordActions('examScopes',row,startScopeEdit));list.append(card);
+ }
+}
+$('scope-filter').oninput=renderScopes;$('scope-cancel').onclick=resetScopeForm;
+function readImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('画像を読み込めませんでした。'));reader.readAsDataURL(file);});}
+$('scope-form').onsubmit=async e=>{
+ e.preventDefault();const btn=$('scope-submit');if(btn.disabled)return;lockPosting('scope-form',true);
+ const epoch=sessionEpoch,old=editingScope;
+ try{
+  ensureWrite();
+  const payload={title:$('scope-title').value.trim(),detail:$('scope-detail').value.trim(),subject:$('scope-subject').value.trim(),examName:$('scope-exam').value.trim(),...legacyFields(old)};
+  payload.scopeType=$('scope-type').value;
+  if(payload.scopeType==='long'){payload.due=$('scope-due').value;parseDate(payload.due);delete payload.examName;}
+  if(!payload.title||payload.title.length>200||payload.detail.length>4000)throw Error('タイトル・詳細の文字数を確認してください。');
+  const file=$('scope-image').files[0];
+  if(file){
+   if(!/^image\/(jpeg|png|gif|webp)$/.test(file.type)||file.size>2*1024*1024)throw Error('JPEG・PNG・GIF・WebPの2MB以下の画像を選択してください。');
+   showStatus('scope-message','画像を読み込んでいます…','notice');
+   const data=await readImage(file);if(epoch!==sessionEpoch)throw Error('ログインが変更されました。');if(!validImage(data))throw Error('画像形式を確認してください。');
+   payload.imageId=await store.addImage(paths.assets,data);
+  }else if(old?.imageId&&!$('scope-remove-image').checked)payload.imageId=old.imageId;
+  if(epoch!==sessionEpoch)throw Error('ログインが変更されました。');
+  showStatus('scope-message','保存中…','notice');await commitRecord('examScopes',old,payload);if(epoch!==sessionEpoch)return;
+  resetScopeForm();showStatus('scope-message','課題・試験範囲を保存しました。','info');
+ }catch(error){if(epoch===sessionEpoch)showStatus('scope-message',friendlyError(error));}finally{if(epoch===sessionEpoch)lockPosting('scope-form',false);}
+};
+
+// ── Timetable: atomic update of only the edited slots ─────────────────
+let ttBaseline=new Map(),ttDirty=false;
+function renderTimetableInputs(){
+ const container=$('timetable-inputs');container.replaceChildren();ttBaseline=new Map();ttDirty=false;
+ const slots=new Map(records.timetable.map(r=>[recordId(r),r]));
+ for(let d=1;d<=6;d++){
+  const day=elem('div','','tt-day');day.append(elem('strong',days[d]+'曜日'));
+  for(let p=1;p<=6;p++){
+   const id='d'+d+'-p'+p,current=slots.get(id);
+   const input=elem('input');input.id='tt-'+id;input.type='text';input.maxLength=100;input.placeholder=p+'限';input.value=current?._meta.state==='active'?current.subject||'':'';
+   input.setAttribute('aria-label',days[d]+'曜日 '+p+'限');input.oninput=()=>{ttDirty=true;};
+   ttBaseline.set(id,{row:current,subject:input.value,weekday:d,period:p});day.append(input);
+  }
+  container.append(day);
+ }
+}
+$('reload-tt').onclick=()=>{if(ttDirty&&!confirm('未保存の時間割入力を破棄して、最新版を読み込みますか？'))return;renderTimetableInputs();clearStatus('tt-message');};
+async function atomicRecords(name,changes){
+ ensureWrite();const epoch=sessionEpoch,uid=sessionUid,rootRef=db.ref(),collection=paths[name],updates={};
+ const snapshots=await Promise.all(changes.map(async c=>({change:c,snapshot:c.kind==='create'&&name!=='timetable'?{val:()=>null}:await db.ref(collection+'/'+assertKey(c.id)).once('value')})));
+ if(epoch!==sessionEpoch)throw Error('ログインが変更されました。');
+ for(const {change:c,snapshot} of snapshots){
+  const versionId=db.ref(collection+'/'+c.id+'/versions').push().key;
+  const entries=buildCommit({record:snapshot.val(),kind:c.kind,expectedRev:c.expectedRev,versionId,uid,timestamp:firebase.database.ServerValue.TIMESTAMP,payload:c.payload});
+  for(const [relative,value] of Object.entries(entries))updates[collection+'/'+c.id+'/'+relative]=value;
+ }
+ if(Object.keys(updates).length)await rootRef.update(updates);
+}
+$('timetable-form').onsubmit=async e=>{
+ e.preventDefault();const btn=e.submitter;if(btn.disabled)return;btn.disabled=true;const epoch=sessionEpoch;
+ try{
+  ensureWrite();if(!isHR())throw Error('HR・管理者のみ時間割を変更できます。');
+  const changes=[];
+  for(const [id,old] of ttBaseline){
+   const subject=$('tt-'+id).value.trim();if(subject===old.subject)continue;
+   if(old.row?._meta.state==='deleted')throw Error('削除済みのコマは復元してから編集してください。');
+   changes.push({id,kind:old.row?'edit':'create',expectedRev:old.row?._meta.rev||0,payload:{weekday:old.weekday,period:old.period,subject}});
+  }
+  showStatus('tt-message','保存中…','notice');await atomicRecords('timetable',changes);if(epoch!==sessionEpoch)return;
+  ttDirty=false;renderTimetableInputs();showStatus('tt-message',changes.length+'コマの時間割を保存しました。','info');
+ }catch(error){if(epoch===sessionEpoch)showStatus('tt-message',friendlyError(error)+' 未保存の入力は保持されています。');}finally{if(epoch===sessionEpoch)btn.disabled=false;}
+};
+
+// ── Exam and vacation periods ─────────────────────────────────────────
+let editingExam=null,editingVacation=null,examInputRange='';
+function validateRange(start,end,maxDays=366){
+ parseDate(start);parseDate(end);
+ if(start>end)throw Error('終了日は開始日以降にしてください。');
+ const count=Math.round((parseDate(end)-parseDate(start))/86400000)+1;
+ if(count>maxDays)throw Error('期間は'+maxDays+'日以内にしてください。');
+ return count;
+}
+function resetExamForm(){
+ editingExam=null;examInputRange='';$('exam-form').reset();$('exam-start').value=today;$('exam-end').value=today;$('exam-daily-inputs').replaceChildren();$('exam-submit').textContent='試験を登録';$('exam-cancel').hidden=true;clearStatus('exam-message');
+}
+function generateExamInputs(initial={}){
+ const start=$('exam-start').value,end=$('exam-end').value,count=validateRange(start,end,31);
+ const old={};
+ for(const input of $('exam-daily-inputs').querySelectorAll('input'))old[input.dataset.date+'-'+input.dataset.period]=input.value;
+ const container=$('exam-daily-inputs');container.replaceChildren();
+ for(let i=0;i<count;i++){
+  const date=addDays(start,i),row=elem('div','','exam-input-row');row.append(elem('strong',fullDate(date)));const grid=elem('div','','exam-period-grid');
+  for(let p=1;p<=3;p++){
+   const input=elem('input');input.type='text';input.maxLength=100;input.placeholder=p+'限';input.dataset.date=date;input.dataset.period=String(p);
+   input.setAttribute('aria-label',fullDate(date)+' '+p+'限');input.value=old[date+'-'+p]??initial[date]?.[p]??'';grid.append(input);
+  }
+  row.append(grid);container.append(row);
+ }
+ examInputRange=start+'|'+end;
+}
+$('exam-generate').onclick=()=>{try{generateExamInputs();clearStatus('exam-message');}catch(e){showStatus('exam-message',e.message);}};
+function startExamEdit(row){
+ resetExamForm();editingExam=row;$('exam-start').value=row.start;$('exam-end').value=row.end;$('exam-name').value=row.name;
+ $('exam-submit').textContent='変更を保存';$('exam-cancel').hidden=false;
+ try{generateExamInputs(row.schedules||{});}catch(e){showStatus('exam-message',e.message);}
+ $('exam-name').focus();
+}
+function renderExams(){
+ const list=$('exam-list');list.replaceChildren();
+ if(!isHR())return;
+ const rows=active('examinations').sort((a,b)=>a.start.localeCompare(b.start));
+ if(!rows.length){list.append(elem('p','登録済みの定期試験はありません。','empty'));return;}
+ for(const row of rows){
+  const card=elem('div','','live-card');card.append(elem('strong',row.name),elem('p',row.start+' 〜 '+row.end),makeRecordActions('examinations',row,startExamEdit));list.append(card);
+ }
+}
+$('exam-cancel').onclick=resetExamForm;
+$('exam-form').onsubmit=async e=>{
+ e.preventDefault();const btn=$('exam-submit');if(btn.disabled)return;btn.disabled=true;const epoch=sessionEpoch;
+ try{
+  ensureWrite();if(!isHR())throw Error('HR・管理者のみ定期試験を変更できます。');
+  const start=$('exam-start').value,end=$('exam-end').value,name=$('exam-name').value.trim()||'定期試験';
+  validateRange(start,end,31);
+  if(examInputRange!==start+'|'+end){generateExamInputs();throw Error('日別時間割を確認して、もう一度保存を押してください。');}
+  const schedules={};
+  for(const input of $('exam-daily-inputs').querySelectorAll('input'))if(input.value.trim()){schedules[input.dataset.date]??={};schedules[input.dataset.date][input.dataset.period]=input.value.trim();}
+  const overlap=active('examinations').some(r=>recordId(r)!==editingExam?._meta.id&&r.start<=end&&start<=r.end);
+  if(overlap&&!confirm('別の定期試験と期間が重複しています。このまま登録しますか？'))return;
+  showStatus('exam-message','保存中…','notice');await commitRecord('examinations',editingExam,{start,end,name,...(Object.keys(schedules).length?{schedules}:{})});if(epoch!==sessionEpoch)return;
+  resetExamForm();showStatus('exam-message','定期試験を保存しました。','info');
+ }catch(error){if(epoch===sessionEpoch)showStatus('exam-message',friendlyError(error));}finally{if(epoch===sessionEpoch)btn.disabled=false;}
+};
+function resetVacationForm(){
+ editingVacation=null;$('vacation-form').reset();$('vacation-start').value=today;$('vacation-end').value=today;$('vacation-submit').textContent='休業期間を追加';$('vacation-cancel').hidden=true;clearStatus('vacation-message');
+}
+function startVacationEdit(row){
+ editingVacation=row;$('vacation-start').value=row.start;$('vacation-end').value=row.end;$('vacation-name').value=row.name;
+ $('vacation-submit').textContent='変更を保存';$('vacation-cancel').hidden=false;clearStatus('vacation-message');$('vacation-name').focus();
+}
+function renderVacations(){
+ const list=$('vacation-list');list.replaceChildren();
+ const rows=active('vacations').sort((a,b)=>a.start.localeCompare(b.start));
+ if(!rows.length){list.append(elem('p','登録済みの長期休業はありません。','empty'));return;}
+ for(const row of rows){const card=elem('div','','live-card');card.append(elem('strong',row.name),elem('p',row.start+' 〜 '+row.end),makeRecordActions('vacations',row,startVacationEdit));list.append(card);}
+}
+$('vacation-cancel').onclick=resetVacationForm;
+$('vacation-form').onsubmit=async e=>{
+ e.preventDefault();const btn=$('vacation-submit');if(btn.disabled)return;btn.disabled=true;const epoch=sessionEpoch;
+ try{
+  ensureWrite();const start=$('vacation-start').value,end=$('vacation-end').value,name=$('vacation-name').value.trim();
+  validateRange(start,end,366);if(!name)throw Error('休暇名を入力してください。');
+  if(validateVacation(start,end,active('vacations').filter(r=>recordId(r)!==editingVacation?._meta.id)).length&&!confirm('登録済みの休業期間と重複しています。このまま保存しますか？'))return;
+  showStatus('vacation-message','保存中…','notice');await commitRecord('vacations',editingVacation,{start,end,name});if(epoch!==sessionEpoch)return;
+  resetVacationForm();showStatus('vacation-message','休業期間を保存しました。','info');
+ }catch(error){if(epoch===sessionEpoch)showStatus('vacation-message',friendlyError(error));}finally{if(epoch===sessionEpoch)btn.disabled=false;}
+};
+
+// ── History and soft-delete recovery ───────────────────────────────────
+const recordTypeNames={events:'共有予定',personalEvents:'個人予定',vacations:'休業期間',timetable:'時間割',examinations:'定期試験',board:'掲示板',examScopes:'課題・試験範囲',weeklyPlans:'個人の勉強計画'};
+function renderTrash(){
+ const container=$('trash-list');container.replaceChildren();
+ const allowed=Object.keys(records).filter(k=>isHR()||['personalEvents','weeklyPlans'].includes(k));
+ const deleted=allowed.flatMap(name=>records[name].filter(r=>r._meta.state==='deleted'&&Date.now()-r._meta.at<=30*86400000).map(row=>({name,row}))).sort((a,b)=>b.row._meta.at-a.row._meta.at);
+ if(!deleted.length){container.append(elem('p','復元できる削除済みデータはありません。','empty'));return;}
+ for(const {name,row} of deleted){
+  const card=elem('div','','live-card');card.append(elem('strong',recordTypeNames[name]+'：'+recordLabel(name,row)),elem('p','削除 '+dateTimeStamp(row._meta.at),'record-meta'));
+  const actions=elem('div','','action-row');actions.append(button('復元','',()=>restoreRecord(name,row)),button('更新履歴','secondary',()=>showHistory(name,row)));card.append(actions);container.append(card);
+ }
+}
+function renderRecentHistory(){
+ const container=$('recent-history');container.replaceChildren();
+ const entries=Object.keys(records).flatMap(name=>records[name].filter(row=>row._meta.state==='active'||isHR()||['personalEvents','weeklyPlans'].includes(name)).map(row=>({name,row}))).sort((a,b)=>b.row._meta.at-a.row._meta.at).slice(0,30);
+ if(!entries.length){container.append(elem('p','更新履歴はまだありません。','empty'));return;}
+ for(const {name,row} of entries){
+  const card=elem('div','','live-card');card.append(elem('strong',recordTypeNames[name]+'：'+recordLabel(name,row)),elem('p',(kindLabels[row._meta.kind]||'更新')+' · '+dateTimeStamp(row._meta.at),'record-meta'),button('履歴を見る','secondary',()=>showHistory(name,row)));container.append(card);
+ }
+}
+// 完了済み・当日以降・他の計画は固定し、未消化分だけを試算する。
+function proposeMoves(saved,day,other,makeId,linked=new Map()){
+ const payload=cloneValue(saved);delete payload._meta;const rows=payload.rows||{};
+ const free=new Map(),moves=[],left=[];
+ for(const [i,d] of weeklyDates(saved.start,saved.span||7).entries()){
+  if(d<day||d>saved.end)continue;
+  const used=[...Object.values(rows),...other].filter(x=>x.date===d).reduce((n,r)=>n+r.minutes,0);
+  free.set(d,Math.max(0,(saved.capacities['d'+i]||0)-used));
+ }
+ const pending=Object.entries(rows).filter(([,r])=>!r.done&&r.date<day);
+ const late=pending.filter(([,r])=>canMove(r,linked)).sort(([,a],[,b])=>
+  Number(a.kind==='memorization')-Number(b.kind==='memorization')||(a.due||saved.end).localeCompare(b.due||saved.end)||a.date.localeCompare(b.date));
+ for(const [id,r] of late){
+  const memo=r.kind==='memorization',pieces=[];let need=r.minutes;
+  const change=linked.get(r.taskId)?.date,limit=[saved.end,r.due,change].filter(Boolean).sort()[0];
+  for(const [date,cap] of free){
+   if(!need||date>limit)break;
+   if(!cap)continue;
+   if(memo){
+    if(cap<need||((parseDate(date)-parseDate(r.date))/86400000)%2)continue;
+    if(Object.values(rows).some(x=>x!==r&&x.kind==='memorization'&&(x.seriesId||x.title)===(r.seriesId||r.title)&&Math.abs(parseDate(x.date)-parseDate(date))<172800000))continue;
+   }
+   const minutes=Math.min(cap,need),piece={...r,date,minutes};delete piece.startTime;
+   pieces.push(piece);need-=minutes;free.set(date,cap-minutes);
+   moves.push(r.date+' → '+date+'　'+r.title+'（'+minutes+'分）');
+  }
+  if(need){rows[id]={...r,minutes:need};left.push(r.date+'　'+r.title+' '+need+'分');}
+  else delete rows[id];
+  pieces.forEach((p,i)=>{rows[i===0&&!need?id:makeId()]=p;});
+ }
+ return {payload,moves,left,skipped:pending.length-late.length};
+}
+const linkedEvents=()=>new Map(events.map(ev=>[ev.id,ev]));
+function canMove(r,linked){
+ const e=linked.get(r.taskId);
+ return !r.taskId||e?.scope==='grade'||e?.tag==='test';
+}
+function renderCatchup(){
+ const wrap=$('catchup');wrap.replaceChildren();
+ const linked=linkedEvents();
+ for(const saved of [...weeklyRecords.values()].sort((a,b)=>b.start.localeCompare(a.start))){
+  if(saved._meta.state!=='active')continue;
+  const pending=Object.values(saved.rows||{}).filter(r=>!r.done&&r.date<today);
+  const n=pending.filter(r=>canMove(r,linked)).length;
+  const line=elem('div','','action-row');line.append(elem('strong',saved.start+' 〜 '+saved.end),button('計画を開く','secondary',()=>openSaved(saved.start)));
+  if(n)line.append(button('未完了 '+n+'件を再調整','',()=>previewMoves(saved)));
+  if(pending.length>n)line.append(elem('small','短期課題など '+(pending.length-n)+'件は手動で編集','muted'));
+  wrap.append(line);
+ }
+}
+function previewMoves(saved){
+ const epoch=sessionEpoch,stamp=()=>JSON.stringify([...weeklyRecords.values()].map(x=>[x.start,x._meta.rev]).sort()),before=stamp(),day=today;
+ const dueStamp=()=>JSON.stringify(events.map(x=>[x.id,x.date,x.scope,x.tag]).sort()),dueBefore=dueStamp();
+ const {payload,moves,left,skipped}=proposeMoves(saved,day,otherPlans(saved),newId,linkedEvents());
+ const list=$('move-list');list.replaceChildren();
+ if(moves.length)addListMessage(list,'次の空き時間へ移動（開始時刻は解除）',moves,'info');
+ if(left.length)addListMessage(list,'空き不足・期日超過などのため元の日に残します',left,'banner');
+ if(skipped)list.append(elem('p','短期課題・削除済みの予定にひもづく '+skipped+'件は動かしません。','muted'));
+ const save=$('move-apply');save.disabled=!moves.length;clearStatus('move-message');
+ save.onclick=async()=>{
+  try{
+   ensureWrite();if(epoch!==sessionEpoch||stamp()!==before||dueStamp()!==dueBefore||todayJST()!==day)throw Error('計画または日付が変わりました。再調整し直してください。');
+   if(plannerStates.get(saved.start)?.draft&&!confirm('同じ開始日の編集中の下書きを破棄して再調整しますか？'))return;
+   save.disabled=true;
+   await commitRecord('weeklyPlans',saved,payload);
+   if(epoch!==sessionEpoch)return;
+   plannerStates.delete(saved.start);if(state?.start===saved.start)switchWeek(saved.start);
+   $('move-dialog').close();showStatus('personal-message','再調整を保存しました。','info');
+  }catch(e){if(epoch===sessionEpoch){showStatus('move-message',friendlyError(e));save.disabled=false;}}
+ };
+ $('move-dialog').showModal();
+}
+function renderToday(){
+ const box=$('today-list');box.replaceChildren();const next=addDays(today,1);
+ const unfinished=plans.filter(r=>r.date===today&&!r.done);
+ const work=taskRows.filter(t=>t.date<=next&&progress.get(t.id)!=='submitted');
+ const upcoming=events.filter(e=>e.tag==='test'&&e.date>=today&&e.date<=next).sort((a,b)=>a.date.localeCompare(b.date));
+ const total=unfinished.reduce((n,r)=>n+r.minutes,0);
+ function add(label,detail,action){
+  const row=elem('div','','row'),left=elem('div');left.append(elem('strong',label),elem('p',detail,'muted'));row.append(left);if(action)row.append(action);box.append(row);
+ }
+ if(visiting()){box.append(elem('p','他クラス管理中は個人の進捗と勉強計画を表示しません。','muted'));return;}
+ if(unfinished.length)box.append(elem('h3','今日の勉強　残り '+total+'分'));
+ for(const r of unfinished.sort((a,b)=>(a.startTime||'99').localeCompare(b.startTime||'99'))){
+  const b=button('完了','secondary',async()=>{try{b.disabled=true;await togglePlanDone(r);}catch(e){showStatus('app-status',friendlyError(e));b.disabled=false;}});
+  add(r.title,(r.startTime?r.startTime+'〜 · ':'')+r.minutes+'分 · '+(r.kind==='memorization'?'暗記':'課題'),b);
+ }
+ for(const e of exams.filter(e=>e.end>=today&&e.start<=next))add(e.name,(e.start<=today?'試験期間中':'明日から')+' · '+e.start+' 〜 '+e.end);
+ for(const e of upcoming)add(e.desc,(e.date===today?'今日':'明日')+'のテスト '+(e.time||''),button('予定へ','secondary',()=>{selectCalendarDate(e.date);scrollToPanel('weekly-panel');}));
+ for(const t of work.sort((a,b)=>Number(a.date<today)-Number(b.date<today)||(a.date<today?b.date.localeCompare(a.date):a.date.localeCompare(b.date)))){
+  const sel=selectWith(options,progress.get(t.id)||'not-started');sel.setAttribute('aria-label','今日のまとめ：'+t.desc+'の進捗');
+  sel.onchange=async()=>{try{ensureWrite();sel.disabled=true;await store.setProgress(paths.progress,t.id,sel.value);}catch(e){sel.value=progress.get(t.id)||'not-started';showStatus('app-status',friendlyError(e));}finally{sel.disabled=false;}};
+  add(t.desc,(t.date<today?'期限超過 · '+t.date:t.date===today?'今日締切':'明日締切')+' '+(t.time||''),sel);
+ }
+ if(!box.childElementCount)box.append(elem('p','直近の未提出課題・テスト、今日の未完了の計画はありません。','muted'));
+}
+function rollover(){
+ const next=todayJST();if(next===today)return;
+ const was=selected===today;today=next;if(was){selected=today;month=changeMonth(today,0);}
+ if(ready){renderCalendar();renderMine();renderTrash();}
+}
+document.addEventListener('visibilitychange',rollover);setInterval(rollover,60000);
+
+function icsEscape(value){return String(value).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/[,;]/g,'\\$&');}
+function foldIcs(line){
+ const encoder=new TextEncoder();let part='',count=0;
+ for(const ch of line){const n=encoder.encode(ch).length;if(count+n>75){part+='\r\n ';count=1;}part+=ch;count+=n;}
+ return part;
+}
+const icsStamp=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+async function writeICS(rows){
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//WaseCal131//Calendar 2.2//JA','CALSCALE:GREGORIAN'];
+ const stamp=icsStamp(Date.now());
+ const ids=await Promise.all(rows.map(async r=>{
+  const bytes=new TextEncoder().encode(firebaseConfig.projectId+'|'+r.id);
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  return Array.from(new Uint8Array(digest)).map(n=>n.toString(16).padStart(2,'0')).join('');
+ }));
+ for(const [i,r] of rows.entries()){
+  const exact=/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(r.time||'');
+  lines.push('BEGIN:VEVENT','UID:'+ids[i]+'@wasecal131.invalid','DTSTAMP:'+stamp,'SEQUENCE:'+Math.min(r.rev||1,2147483647));
+  if(exact){
+   const ms=Date.parse(r.date+'T'+r.time.padStart(5,'0')+':00+09:00');
+   lines.push('DTSTART:'+icsStamp(ms),'DTEND:'+icsStamp(ms+60000*(r.minutes||30)));
+  }else lines.push('DTSTART;VALUE=DATE:'+r.date.replaceAll('-',''),'DTEND;VALUE=DATE:'+addDays(r.end||r.date,1).replaceAll('-',''));
+  lines.push('SUMMARY:'+icsEscape((!exact&&r.time?'['+r.time+'] ':'')+r.title));
+  if(r.note)lines.push('DESCRIPTION:'+icsEscape(r.note));lines.push('END:VEVENT');
+ }
+ lines.push('END:VCALENDAR');return lines.map(foldIcs).join('\r\n')+'\r\n';
+}
+function eventICS(e){
+ const path=e.scope==='personal'?paths.personalEvents:e.scope==='grade'?paths.examScopes:paths.events;
+ return {id:path+'/'+e.id,date:e.date,title:e.desc,time:e.time,note:[tags22[e.tag],e.subject].filter(Boolean).join(' / '),rev:e._meta.rev};
+}
+function saveICS(filename,file){
+ const url=URL.createObjectURL(new Blob([file],{type:'text/calendar;charset=utf-8'})),link=elem('a');link.href=url;link.download=filename;
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$('event-ics').onclick=async()=>{
+ const row=editingEvent,epoch=sessionEpoch;if(!row)return;
+ try{
+  const file=await writeICS([eventICS(row)]);
+  if(epoch!==sessionEpoch||row!==editingEvent)return;
+  saveICS('WaseCal131-'+row.date+'.ics',file);showStatus('event-message','保存済みの予定を書き出しました。','info');
+ }catch(e){if(epoch===sessionEpoch)showStatus('event-message',e.message);}
+};
+function itemsICS(from,to,include){
+ parseDate(from);parseDate(to);if(to<from)throw Error('終了日を開始日以降にしてください。');
+ const data=[],between=d=>d>=from&&d<=to;
+ for(const e of events){
+  if(!between(e.date)||!include.has(['task','test'].includes(e.tag)?e.tag:'event'))continue;
+  if(e.scope==='personal'&&(!include.has('personal')||visiting()))continue;
+  data.push(eventICS(e));
+ }
+ if(include.has('exam'))for(const e of exams){
+  const end=e.end<to?e.end:to;
+  for(let d=e.start>from?e.start:from;d<=end;d=addDays(d,1)){
+   data.push({id:paths.examinations+'/'+e.id+'/'+d,date:d,title:e.name,note:Object.entries(e.schedules[d]||{}).filter(([,v])=>v).map(([k,v])=>k+'限：'+v).join('\n'),rev:e._meta.rev});
+  }
+ }
+ if(include.has('holiday'))for(const v of vacations)if(v.start<=to&&v.end>=from)data.push({id:paths.vacations+'/'+v.id,date:v.start<from?from:v.start,end:v.end>to?to:v.end,title:v.name,rev:v._meta.rev});
+ if(include.has('plans')&&!visiting())for(const p of plans)if(between(p.date))data.push({id:paths.weeklyPlans+'/'+p.group+'/'+p.id,date:p.date,title:'勉強：'+p.title,time:p.startTime,minutes:p.minutes,note:p.minutes+'分'+(p.done?'（完了）':''),rev:weeklyRecords.get(p.group)?._meta.rev});
+ return data.sort((a,b)=>a.date.localeCompare(b.date));
+}
+$('new-ical').onclick=()=>{
+ $('ical-form').reset();$('ical-from').value=month.slice(0,7)+'-01';$('ical-to').value=addDays(changeMonth(month,1),-1);clearStatus('ical-msg');
+ for(const el of document.querySelectorAll('#ical-kinds input'))el.disabled=visiting()&&['personal','plans'].includes(el.value);
+ $('ical-dialog').showModal();
+};
+$('ical-form').onsubmit=async e=>{
+ e.preventDefault();const epoch=sessionEpoch,b=e.submitter;if(b.disabled)return;
+ try{
+  b.disabled=true;const a=$('ical-from').value,z=$('ical-to').value;
+  const chosen=new Set([...document.querySelectorAll('#ical-kinds input:checked')].map(n=>n.value));
+  const rows=itemsICS(a,z,chosen);if(!rows.length)throw Error('期間内に該当する予定がありません。');
+  const file=await writeICS(rows);if(epoch!==sessionEpoch||!$('ical-dialog').open)return;
+  saveICS('WaseCal131-'+a+'_'+z+'.ics',file);
+  showStatus('ical-msg',rows.length+'件を書き出しました。Google カレンダーでは設定の「インポート / エクスポート」から読み込みます。','info');
+ }catch(err){if(epoch===sessionEpoch)showStatus('ical-msg',err.message);}finally{b.disabled=false;}
+};
+
+startFirebase();
+
+</script>
+</body>
+</html>
